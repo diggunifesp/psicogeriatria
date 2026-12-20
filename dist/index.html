@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare opções terapêuticas em psicogeriatria e consulte perfis clínicos, faixas de dose, monitorização e evidências.">
+<title>PsicoGeriatria • Apoio à decisão clínica</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-cerebro.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="clinical-profiles.css">
+<script src="data.js" defer></script>
+<script src="formulary.js" defer></script>
+<script src="clinical-catalog.js" defer></script>
+<script src="clinical-safety.js" defer></script>
+<script src="syndromes.js" defer></script>
+<script src="cognitive.js" defer></script>
+<script src="clinical.js" defer></script>
+<script src="monitoring.js" defer></script>
+<script src="transitions.js" defer></script>
+<script src="psychiatrienet.js" defer></script>
+<script src="psychiatrienet-switches.js" defer></script>
+<script src="psychiatrienet-combinations.js" defer></script>
+<script src="switch-guide.js" defer></script>
+<script src="associations.js" defer></script>
+<script src="presentations.js" defer></script>
+<script src="dosing.js" defer></script>
+<script src="retail-prices.js" defer></script>
+<script src="hypersomnia.js" defer></script>
+<script src="radar.js" defer></script>
+<script src="clinical-profiles-data.js" defer></script>
+<script src="clinical-profiles.js" defer></script>
+<script src="app.js" defer></script>
+<script src="dose-controls.js" defer></script>
+<script src="workflows.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#cenario" aria-label="PsicoGeriatria, cenário clínico"><img class="brand-mark" src="psicogeriatria-marca-cerebro.png" width="41" height="41" alt=""><span>Psico<span class="brand-accent">Geriatria</span><small>Apoio à decisão clínica</small></span></a>
+    <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário clínico</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#evidencias" data-tab="evidencias">Evidências</a></nav>
+    <span class="edition">Mark II · Apoio clínico</span>
+  </div>
+</header>
+<main class="page">
+  <section id="cenario" class="view">
+    <div class="page-title">
+      <div><span class="eyebrow">COMPARADOR TERAPÊUTICO</span><h1>Decisão em<br class="mobile-break"> psicogeriatria<span>.</span></h1><p>Compare opções a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.</p></div>
+      <button id="reset" class="button outline" type="button">Limpar cenário</button>
+    </div>
+    <div class="workspace">
+      <aside class="panel case-panel" aria-label="Configuração do cenário">
+        <div class="panel-heading"><span class="mini-icon" aria-hidden="true">☷</span><div><h2>Cenário clínico</h2><p id="case-status">Sem seleção</p></div></div>
+        <form id="case-form">
+          <div class="field"><label for="condition">Quadro principal</label><select name="condition" id="condition"></select></div>
+          <div class="field"><label for="cognition">Perfil cognitivo</label><select name="cognition" id="cognition"></select></div>
+          <div id="subtype" class="field" hidden></div>
+          <div id="cognitive-review" class="field" hidden></div>
+          <details id="amyloid-criteria" class="amyloid-criteria" hidden>
+            <summary>Critérios para terapia antiamiloide</summary>
+            <div id="amyloid-fields"></div>
+          </details>
+          <fieldset id="behavior-field" hidden><legend>Outros comportamentos observados</legend><div class="chips" id="behaviors"></div></fieldset>
+          <fieldset><legend>Sintomas e prioridades</legend><div class="chips" id="targets"></div></fieldset>
+          <fieldset><legend>Vulnerabilidades</legend><div class="chips" id="risks"></div><details class="risk-more"><summary>Mais vulnerabilidades clínicas</summary><div class="chips" id="risks-extra"></div></details></fieldset>
+          <fieldset class="safety-field"><legend>Contexto de segurança</legend><div id="checks"></div></fieldset>
+          <label class="toggle-line"><input id="prefer-sus" type="checkbox" name="sus"><span>Priorizar acesso no SUS em empates</span></label>
+        </form>
+      </aside>
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+  <section id="medicamentos" class="view" hidden>
+    <div class="page-title"><div><span class="eyebrow">FICHAS DE REFERÊNCIA</span><h1>Medicamentos<span>.</span></h1><p>Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.</p></div></div>
+    <div class="panel catalog-controls"><div><label for="drug-search">Buscar por nome ou classe</label><input id="drug-search" type="search" placeholder="Ex. sertralina, ISRS…"></div><div><label for="drug-category">Classe</label><select id="drug-category"><option value="">Todas as classes</option></select></div><label class="toggle-line"><input id="drug-sus" type="checkbox"> Com presença na RENAME ou REMUME SP</label></div>
+    <div class="catalog-applications"><label for="drug-application">Aplicação clínica nas fichas ampliadas</label><select id="drug-application"></select><p class="hint">30 fichas incluem aplicações e evidências detalhadas. Sem filtro, o catálogo completo permanece disponível.</p></div>
+    <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
+  </section>
+  <section id="trocas" class="view" hidden>
+    <div class="page-title"><div><span class="eyebrow">TRANSIÇÃO E COMBINAÇÃO</span><h1>Planejar psicofármacos<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
+    <div class="workflow switch-workflow">
+      <form class="panel workflow-form" id="switch-form">
+        <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2 id="switch-heading">Escolha o par</h2><p id="switch-hint">Escolha entre trocar e suspender um antidepressivo.</p></div></div>
+        <input id="switch-mode" name="mode" type="hidden" value="antidepressant">
+        <input id="switch-operation" name="operation" type="hidden" value="switch">
+        <div class="switch-mode" role="group" aria-label="Modalidade do planejamento">
+          <button type="button" class="is-active" data-switch-mode="antidepressant" aria-pressed="true">Antidepressivos</button>
+          <button type="button" data-switch-mode="antipsychotic" aria-pressed="false">Antipsicóticos</button>
+          <button type="button" data-switch-mode="mood" aria-pressed="false">Combinar Estabilizadores de Humor</button>
+        </div>
+        <div class="switch-mode switch-operation" id="switch-operations" role="group" aria-label="Objetivo com o antidepressivo">
+          <button type="button" class="is-active" data-switch-operation="switch" aria-pressed="true">Trocar</button>
+          <button type="button" data-switch-operation="stop" aria-pressed="false">Suspender</button>
+        </div>
+        <div class="switch-pair" id="switch-fields">
+          <div class="field"><label id="switch-from-label" for="switch-from">Antidepressivo atual</label><select id="switch-from" name="from" required></select></div>
+          <span class="switch-pair-arrow" id="switch-arrow" aria-hidden="true">→</span>
+          <div class="field" id="switch-to-field"><label id="switch-to-label" for="switch-to">Antidepressivo de destino</label><select id="switch-to" name="to" required></select></div>
+        </div>
+        <button class="button workflow-submit" id="switch-submit">Ver orientação</button>
+      </form>
+      <div id="switch-result" class="workflow-result" aria-live="polite"><section class="panel empty">Selecione o medicamento atual e o de destino.</section></div>
+    </div>
+  </section>
+  <section id="associacoes" class="view" hidden>
+    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>O que associar<span>?</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
+    <div class="workflow">
+      <form class="panel workflow-form association-form" id="combo-form">
+        <div class="panel-heading"><span class="mini-icon" aria-hidden="true">+</span><div><h2>Tratamento em uso</h2><p>O que está sendo tratado e o que ainda precisa melhorar?</p></div></div>
+        <div class="form-cols">
+          <div class="field"><label for="combo-context">Problema tratado</label><select id="combo-context" name="context"></select></div>
+          <div class="field"><label for="combo-base">Medicamento atual</label><select id="combo-base" name="base" disabled></select></div>
+          <div class="field"><label for="combo-stage">Resposta ao tratamento</label><select id="combo-stage" name="stage"></select></div>
+          <div class="field"><label for="combo-cog">Perfil cognitivo</label><select id="combo-cog" name="cog"></select></div>
+        </div>
+        <div id="combo-adequacy-field" hidden>
+          <div class="field"><label for="combo-adequacy">Dose, duração e adesão já foram avaliadas?</label><select id="combo-adequacy" name="adequacy"></select><p class="hint">Confirme diagnóstico, exposição adequada e tolerabilidade antes de potencializar.</p></div>
+        </div>
+        <div class="form-cols" id="combo-history-field" hidden>
+          <div class="field"><label for="combo-weeks">Semanas na dose atual <span class="optional">(opcional)</span></label><input id="combo-weeks" name="weeks" type="number" min="0" max="1000" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="combo-trials">Tentativas adequadas anteriores</label><select id="combo-trials" name="trials"></select></div>
+        </div>
+        <fieldset><legend>O que permanece como alvo?</legend><p class="hint">Marque os sintomas presentes, se houver.</p><div class="chips" id="combo-symptoms"></div></fieldset>
+        <fieldset id="combo-bipolar-field" hidden><legend>Histórico que muda a escolha</legend><div class="chips" id="combo-bipolar-history"></div><label class="toggle-line"><input type="checkbox" name="bipolarReviewed"> História de virada, sintomas mistos e ciclagem rápida revisada</label></fieldset>
+        <details class="combo-clinical-context" id="combo-patient-characteristics">
+          <summary>Características e riscos do paciente <span id="combo-risk-count"></span></summary>
+          <div class="chips" id="combo-risks"></div>
+        </details>
+        <details class="combo-clinical-context" id="combo-other-medications">
+          <summary>Outros psicotrópicos em uso <span id="combo-medication-count"></span></summary>
+          <p class="hint">Inclua os demais medicamentos do catálogo para considerar o esquema completo.</p>
+          <div id="combo-current" class="regimen"></div>
+          <button type="button" class="button outline add-drug" data-add-drug="combo">+ Adicionar medicamento</button>
+          <label class="toggle-line"><input type="checkbox" name="opioids"> Opioide ou outro depressor do SNC em uso</label>
+          <p class="hint">Confira também medicamentos clínicos, álcool e suplementos na revisão das interações.</p>
+        </details>
+        <div class="association-safety">
+          <label class="toggle-line"><input type="checkbox" name="urgent"> Risco imediato ou suspeita de toxicidade grave</label>
+        </div>
+        <button type="submit" class="button workflow-submit">Ver opções de associação</button>
+        <p class="hint association-scope">Opções para discussão clínica. A escolha e a prescrição dependem da avaliação individual.</p>
+      </form>
+      <div id="combo-result" class="workflow-result" aria-live="polite" aria-label="Opções de associação" tabindex="-1"><section class="panel empty">Informe o tratamento em uso para comparar opções de associação.</section></div>
+    </div>
+  </section>
+  <section id="evidencias" class="view" hidden>
+    <div class="page-title"><div><span class="eyebrow">REFERÊNCIAS E CRITÉRIOS</span><h1>Evidências<span>.</span></h1><p>Consulte as fontes e veja como a ferramenta organiza as opções.</p></div></div>
+    <div id="evidence"></div>
+  </section>
+  <footer>PsicoGeriatria · Protótipo para revisão clínica · Os dados selecionados ficam no navegador durante a sessão.</footer>
+</main>
+<dialog id="drug-dialog" aria-labelledby="dialog-title">
+  <header class="drug-dialog-header">
+    <span class="eyebrow">FICHA DO MEDICAMENTO</span>
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-drug-class"></p>
+    <form method="dialog"><button type="submit" class="close" aria-label="Fechar ficha" autofocus>×</button></form>
+  </header>
+  <div id="dialog-content"></div>
+</dialog>
+</body>
+</html>

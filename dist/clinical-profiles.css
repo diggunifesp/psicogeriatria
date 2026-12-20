@@ -1,0 +1,83 @@
+.catalog-applications{max-width:580px;margin:0 0 18px}
+.catalog-applications>label{display:block;font-size:14px;font-weight:700;margin:0 0 5px}
+.catalog-applications select{width:100%;font-size:14px}
+.clinical-profile-link{display:inline-block;width:fit-content;margin:7px 0 4px;border:1px solid #ccb8c6;background:var(--wash);color:var(--dark);border-radius:6px;padding:5px 9px;font-size:14px;font-weight:600;text-align:left}
+#drug-dialog:has(.clinical-tabs){width:min(1140px,calc(100% - 32px));max-height:92dvh}
+.clinical-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:7px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;margin:8px 0 17px}
+.clinical-tabs button{flex:1;min-height:42px;border:1px solid transparent;border-radius:7px;padding:8px 10px;background:transparent;color:var(--muted);font-weight:600;font-size:14px}
+.clinical-tabs button[aria-selected=true]{border-color:#ccb8c6;background:var(--wash);color:var(--dark)}
+.clinical-tab-panel{font-size:16px;line-height:1.55}
+.clinical-tab-panel h3{font-size:17px;margin:0 0 8px}
+.clinical-tab-panel p{margin:0 0 12px}
+.clinical-tab-panel .hint{font-size:13px;line-height:1.5}
+.clinical-profile-summary,.clinical-followup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 19px}
+.clinical-profile-summary>section,.clinical-followup-grid>section{padding:16px;border:1px solid var(--line);border-radius:10px;background:#faf7f2}
+.clinical-profile-summary p,.clinical-followup-grid p{margin:0;font-size:16px}
+.clinical-followup-grid .button{font-size:14px;white-space:normal;margin-top:12px;text-align:left}
+.clinical-context{padding:13px 15px;border-left:3px solid var(--plum);border-radius:6px;background:var(--wash);font-size:14px;margin:12px 0}
+.clinical-context h3{font-size:15px;margin:0 0 4px}
+.clinical-context p{margin:0 0 6px}
+.clinical-context ul{padding-left:20px;margin:7px 0 0}
+.clinical-context li+li{margin-top:6px}
+.clinical-dose-control{position:sticky;top:62px;z-index:2;padding:12px 0;background:var(--paper);border-bottom:1px solid var(--line);margin:0 0 14px}
+.clinical-dose-control>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.clinical-dose-control label{font-size:16px;font-weight:600;margin:0}
+.clinical-dose-control output{font-size:23px;font-weight:700;color:var(--dark);white-space:nowrap}
+.clinical-dose-control input{display:block;width:100%;accent-color:var(--plum);margin:12px 0 2px;padding:0;min-height:24px}
+.clinical-slider-ticks{position:relative;height:21px;margin:0 7px;font-size:13px;color:var(--muted)}
+.clinical-slider-ticks>span{position:absolute;transform:translateX(-50%)}
+.clinical-slider-ticks>span:first-child{transform:none}
+.clinical-slider-ticks>span:last-child{transform:translateX(-100%)}
+.clinical-dose-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.clinical-chart{border:1px solid var(--line);border-radius:10px;padding:15px;background:#faf7f2}
+.clinical-threshold-axis,.clinical-threshold-row{display:grid;grid-template-columns:minmax(135px,44%) minmax(0,1fr);gap:15px;align-items:center}
+.clinical-threshold-axis{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.clinical-axis-track{position:relative;height:28px;border-bottom:1px solid #bcb0b9}
+.clinical-axis-track>span{position:absolute;top:0;transform:translateX(-50%);font-size:12px;white-space:nowrap}
+.clinical-axis-track>span:first-child{transform:none}
+.clinical-axis-track>span:last-child{transform:translateX(-100%)}
+.clinical-threshold-row{padding:11px 0;border-bottom:1px solid var(--line)}
+.clinical-threshold-label{padding:0;border:0;background:transparent;color:var(--ink);font-size:14px;line-height:1.35;font-weight:600;text-align:left;min-width:0}
+.clinical-threshold-label small,.clinical-threshold-state{display:block;margin-top:4px;font-size:13px;color:var(--muted);font-weight:400}
+.clinical-threshold-track{position:relative;height:29px;margin:4px 0;background:#e8e0d8;border-radius:5px}
+.clinical-threshold-band{position:absolute;top:4px;height:21px;min-width:3px;border-radius:4px;background:var(--clinical-band);opacity:.23}
+.clinical-threshold-band.active,.clinical-threshold-point.active{opacity:1}
+.clinical-threshold-band.past{opacity:.45}
+.clinical-threshold-point{position:absolute;top:9px;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);border-radius:2px;background:var(--clinical-band);opacity:.28}
+.clinical-threshold-cursor{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--dark);box-shadow:0 0 0 1px var(--paper);transform:translateX(-1px)}
+.clinical-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:14px 0;font-size:12px;color:var(--muted)}
+.clinical-legend span{display:flex;align-items:center;gap:6px}
+.clinical-legend i{width:10px;height:10px;flex:none;border-radius:2px}
+.clinical-indication{border-bottom:1px solid var(--line);padding:13px 0;font-size:16px}
+.clinical-indication:first-child{padding-top:0}
+.clinical-indication h4{font-size:16px;margin:6px 0 3px}
+.clinical-indication p{margin:5px 0 0}
+.clinical-range{font-size:14px!important;color:var(--muted)}
+.clinical-status{display:inline-block;padding:4px 7px;font-size:12px;font-weight:600;border-radius:5px;line-height:1.4}
+.clinical-status.est{background:var(--sage);color:var(--teal)}
+.clinical-status.lim{background:var(--gold);color:var(--amber)}
+.clinical-status.avoid{background:#f7e2e4;color:#913744}
+.clinical-status.mech{background:var(--wash);color:var(--plum)}
+.clinical-note{padding:12px 0;color:var(--muted);font-size:15px}
+.clinical-warning{padding:13px 15px;border-left:3px solid #a16e37;background:var(--gold);border-radius:5px;font-size:15px;line-height:1.5;margin:14px 0!important}
+.clinical-all-uses{border-block:1px solid var(--line);padding:12px 0;margin:16px 0}
+.clinical-all-uses>summary{color:var(--plum);font-weight:600;font-size:15px}
+.clinical-all-uses[open]>summary{margin-bottom:10px}
+.clinical-pathway{display:grid;gap:12px;margin:12px 0}
+.clinical-pathway>section{padding:15px;border:1px solid var(--line);border-left:3px solid var(--plum);border-radius:8px;background:#faf7f2}
+.clinical-pathway h4{font-size:16px;margin:0 0 5px}
+.clinical-pathway p{margin:0;font-size:16px}
+.clinical-references{display:grid;gap:9px;margin:10px 0 17px;font-size:14px;overflow-wrap:anywhere}
+.clinical-references a{width:fit-content}
+.clinical-reference-results{display:grid;gap:14px}
+.clinical-reference-card{padding:20px;font-size:16px;line-height:1.55}
+.clinical-reference-card>.clinical-status{margin:12px 0 7px}
+.clinical-reference-card h3{font-size:17px;margin:0 0 6px}
+.clinical-reference-card .hint{font-size:13px;margin-top:14px}
+.clinical-reference-card .badges{margin-top:12px}
+.clinical-reference-exclusions{padding:18px;margin-top:14px;font-size:15px}
+.clinical-reference-exclusions summary{font-weight:600;color:var(--plum)}
+.clinical-reference-exclusions ul{padding-left:20px}
+.clinical-reference-exclusions li+li{margin-top:12px}
+@media(max-width:800px){.clinical-dose-grid,.clinical-profile-summary,.clinical-followup-grid{grid-template-columns:1fr}.clinical-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.clinical-dose-control{top:114px}.clinical-tabs button{font-size:14px;padding:6px}.clinical-reference-card .drug-head{flex-wrap:wrap}}
+@media(max-width:520px){#drug-dialog:has(.clinical-tabs){width:calc(100% - 12px)}.clinical-threshold-axis,.clinical-threshold-row{grid-template-columns:1fr;gap:7px}.clinical-threshold-label small{display:inline-block;margin-left:7px}.clinical-threshold-state{font-size:12px}.clinical-dose-control label{font-size:14px}.clinical-dose-control output{font-size:20px}.clinical-chart{padding:12px}.clinical-context{padding:11px}.clinical-reference-card{padding:16px}}

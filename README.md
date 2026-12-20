@@ -1,2 +1,60 @@
-# psicogeriatria
-Código-fonte do PsicoGeriatria — Mark II, testes e histórico de restauração.
+# PsicoGeriatria
+
+Código-fonte do site [psicogeri.com.br](https://psicogeri.com.br), mantido por Matheus Barros.
+
+A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas e associações.
+
+## Executar localmente
+
+O site usa HTML, CSS e JavaScript, sem dependências de instalação ou etapa de compilação.
+
+Com Python 3 instalado, na raiz do repositório:
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+Abra <http://localhost:8000>. Em ambientes que usam `python` como nome do executável, substitua `python3` por `python`.
+
+## Testes
+
+Com Node.js 20 ou superior:
+
+```sh
+node --test
+```
+
+O conjunto atual contém 50 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços e a integração dos perfis clínicos. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+
+## Estrutura
+
+| Caminho | Conteúdo |
+| --- | --- |
+| `dist/index.html` | Estrutura e carregamento do site |
+| `dist/app.js` | Interface, catálogo e navegação |
+| `dist/clinical*.js` | Cenários e regras de segurança |
+| `dist/clinical-profiles-data.js` | Conteúdo das 30 fichas ampliadas do Mark II |
+| `dist/clinical-profiles.js` e `.css` | Interface dos perfis e aplicações adicionais |
+| `dist/radar.js` | Radares qualitativos |
+| `dist/dosing.js`, `presentations.js` e `dose-controls.js` | Doses, apresentações e conversões |
+| `dist/associations.js`, `transitions.js` e `switch-guide.js` | Associações e transições |
+| `dist/retail-prices.js` | Referências de preços e datas de consulta |
+| `tests/` | Testes automatizados |
+| `.openai/hosting.json` | Identidade e configuração da publicação existente em Sites |
+| `backups/` | Histórico original e instruções de restauração |
+
+## Publicação
+
+Qualquer hospedagem estática pode servir os arquivos de `dist/`. A página de entrada é `dist/index.html`; mantenha os arquivos vizinhos e seus nomes.
+
+A publicação atual continua sendo feita pelo projeto existente em Sites. Um commit neste repositório **não atualiza automaticamente** o domínio. Antes de publicar uma alteração, execute os testes e confira a navegação. Preserve a identidade de `.openai/hosting.json` ao atualizar o mesmo Site; outro projeto de hospedagem precisa de sua própria configuração.
+
+## Histórico e restauração
+
+O backup inicial corresponde à publicação Mark II, versão 38 do site, de 20/12/2026. O arquivo em `backups/` guarda os 38 commits do repositório original, incluindo o Mark I. Consulte [as instruções de restauração](backups/README.md).
+
+## Conteúdo clínico e fontes
+
+As fontes ficam nas fichas e na aba Evidências. Os perfis ampliados utilizam o Stahl, 8ª edição (2024), e referências complementares identificadas por medicamento. Os livros e PDFs de referência não são distribuídos neste repositório.
+
+Faixas de dose descrevem adultos ou estudos específicos e não substituem doses iniciais geriátricas, avaliação individual ou bula vigente. A janela do lítio apresenta concentração sérica, em mmol/L. Os radares são qualitativos e independentes do seletor de dose. Preços e critérios de acesso dependem das datas e fontes indicadas.
