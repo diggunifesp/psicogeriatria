@@ -354,6 +354,21 @@ function renderEvidence() {
   $('evidence').innerHTML=`<div class="evidence-grid">${cards.map(([title,body,refs])=>`<section class="panel"><h2>${title}</h2><p>${body}</p>${sourceLinks(refs)}</section>`).join('')}</div><section class="panel drug-evidence"><h2>Fontes por medicamento</h2><p>Consulte as referências clínicas, as fontes de apresentações e as cotações usadas na estimativa de preço.</p>${drugSources}</section>`;
 }
 
+function updateNavigationIndicator(animate=true) {
+  const indicator=$('nav-indicator');
+  const active=document.querySelector('nav [data-tab][aria-current="page"]');
+  if(!indicator||!active) return;
+  const nav=indicator.parentElement.getBoundingClientRect();
+  const item=active.getBoundingClientRect();
+  const left=item.left-nav.left-7;
+  const width=item.width+14;
+  const top=item.bottom-nav.top-3;
+  indicator.classList.toggle('is-ready',animate&&Boolean(indicator.style.width));
+  indicator.style.width=width+'px';
+  indicator.style.transform=`translate3d(${left}px,${top}px,0)`;
+  indicator.hidden=false;
+}
+
 function route() {
   const id=window.location.hash.slice(1);
   const tab=['cenario','medicamentos','trocas','associacoes','evidencias'].includes(id)?id:'cenario';
@@ -362,9 +377,13 @@ function route() {
     if (a.dataset.tab===tab) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
+  updateNavigationIndicator();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
+window.addEventListener('resize',()=>updateNavigationIndicator(false));
+if(window.ResizeObserver) new ResizeObserver(()=>updateNavigationIndicator(false)).observe($('nav-indicator').parentElement);
+document.fonts?.ready.then(()=>updateNavigationIndicator(false));
 initRadarInteractions(document);
 initClinicalProfiles();
 renderForm();
