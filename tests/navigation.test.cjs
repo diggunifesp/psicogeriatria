@@ -96,20 +96,22 @@ test('cross-links open Interações with the drug preselected and Desprescriçã
   assert.match(interactions,/data-open-deprescribing="anticholinergic"/);
 });
 
-test('desktop keeps the eight tabs next to the logo and mobile uses a sidebar drawer',()=>{
+test('desktop aligns Cenário with the main column and mobile opens a left drawer',()=>{
   assert.match(html,/id="nav-wrap"/);
   assert.match(html,/id="nav-toggle"[^>]*aria-label="Abrir menu"[^>]*aria-expanded="false"/);
   assert.match(html,/id="nav-close"[^>]*aria-label="Fechar menu"/);
   assert.match(html,/id="nav-backdrop"/);
-  assert.match(css,/\.header-inner\{[^}]*justify-content:flex-start/);
-  assert.match(css,/\.nav-wrap\{[^}]*margin-left:0/);
-  assert.doesNotMatch(css,/\.nav-wrap\{[^}]*margin-left:auto/);
-  assert.doesNotMatch(css,/\.nav-wrap nav\{margin-left:auto\}/);
+  assert.match(html,/<button type="button" class="nav-toggle"[\s\S]*?<a class="brand"/);
+  assert.match(css,/\.header-inner\{[^}]*grid-template-columns:304px minmax\(0,1fr\)/);
+  assert.match(css,/\.nav-wrap\{[^}]*grid-column:2/);
+  assert.match(css,/\.workspace\{display:grid;grid-template-columns:304px minmax\(0,1fr\);gap:20px/);
   assert.match(css,/nav a\{[^}]*font-size:15\.5px/);
   assert.match(css,/@media\(max-width:1280px\)\{[\s\S]*nav a\{font-size:15\.5px\}/);
-  assert.match(css,/@media\(max-width:1024px\)\{[\s\S]*nav a\{font-size:14\.5px/);
+  assert.match(css,/@media\(max-width:1024px\)\{[\s\S]*nav a\{font-size:14px/);
   assert.doesNotMatch(css,/@media\(max-width:1024px\)\{[\s\S]*flex:1 0 100%/);
   assert.match(css,/@media\(max-width:900px\)\{[\s\S]*\.nav-toggle\{display:inline-flex/);
+  assert.match(css,/@media\(max-width:900px\)\{[\s\S]*left:0/);
+  assert.match(css,/@media\(max-width:900px\)\{[\s\S]*translateX\(-104%\)/);
   assert.match(css,/@media\(max-width:900px\)\{[\s\S]*min-height:48px/);
   assert.match(css,/body\.nav-open\{overflow:hidden\}/);
   assert.match(app,/function setNavDrawer/);
