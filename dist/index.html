@@ -4,8 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare opções terapêuticas em psicogeriatria e consulte perfis clínicos, faixas de dose, monitorização e evidências.">
+<meta name="author" content="Dr. Matheus de Oliveira Barros">
 <title>PsicoGeriatria • Apoio à decisão clínica</title>
+<link rel="canonical" href="https://psicogeri.com.br/">
+<meta property="og:title" content="PsicoGeriatria • Apoio à decisão clínica">
+<meta property="og:description" content="Compare opções terapêuticas em psicogeriatria a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://psicogeri.com.br/">
+<meta property="og:image" content="https://psicogeri.com.br/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PsicoGeriatria • Apoio à decisão clínica">
+<meta name="twitter:description" content="Compare opções terapêuticas em psicogeriatria a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.">
+<meta name="twitter:image" content="https://psicogeri.com.br/og-image.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-cerebro.png">
+<link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="clinical-profiles.css">
 <script src="data.js" defer></script>
@@ -38,13 +55,13 @@
   <div class="header-inner">
     <a class="brand" href="#cenario" aria-label="PsicoGeriatria, cenário clínico"><img class="brand-mark" src="psicogeriatria-marca-cerebro.png" width="41" height="41" alt=""><span>Psico<span class="brand-accent">Geriatria</span><small>Apoio à decisão clínica</small></span></a>
     <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário clínico</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#evidencias" data-tab="evidencias">Evidências</a><span id="nav-indicator" class="nav-indicator" aria-hidden="true" hidden></span></nav>
-    <span class="edition">Apoio clínico</span>
+    <p class="edition">Uso profissional · apoio à decisão</p>
   </div>
 </header>
 <main class="page">
   <section id="cenario" class="view">
     <div class="page-title">
-      <div><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Compare opções a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.</p></div>
+      <div><p class="eyebrow">CENÁRIO CLÍNICO</p><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Ferramenta para médicos compararem opções a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.</p></div>
       <button id="reset" class="button outline" type="button">Limpar cenário</button>
     </div>
     <div class="workspace">
@@ -68,6 +85,7 @@
       </aside>
       <div class="results" id="results"></div>
     </div>
+    <button type="button" class="jump-results" id="jump-results" hidden>Ver opções geradas</button>
   </section>
   <section id="medicamentos" class="view" hidden>
     <div class="page-title"><div><span class="eyebrow">FICHAS DE REFERÊNCIA</span><h1>Medicamentos<span>.</span></h1><p>Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.</p></div></div>
@@ -76,7 +94,7 @@
     <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
   </section>
   <section id="trocas" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">TRANSIÇÃO E COMBINAÇÃO</span><h1>Planejar psicofármacos<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
+    <div class="page-title"><div><span class="eyebrow">TROCAS E COMBINAÇÕES</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
     <div class="workflow switch-workflow">
       <form class="panel workflow-form" id="switch-form">
         <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2 id="switch-heading">Escolha o par</h2><p id="switch-hint">Escolha entre trocar e suspender um antidepressivo.</p></div></div>
@@ -102,7 +120,7 @@
     </div>
   </section>
   <section id="associacoes" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>O que associar<span>?</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
+    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>Associações<span>.</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
     <div class="workflow">
       <form class="panel workflow-form association-form" id="combo-form">
         <div class="panel-heading"><span class="mini-icon" aria-hidden="true">+</span><div><h2>Tratamento em uso</h2><p>O que está sendo tratado e o que ainda precisa melhorar?</p></div></div>
@@ -146,7 +164,12 @@
     <div class="page-title"><div><span class="eyebrow">REFERÊNCIAS E CRITÉRIOS</span><h1>Evidências<span>.</span></h1><p>Consulte as fontes e veja como a ferramenta organiza as opções.</p></div></div>
     <div id="evidence"></div>
   </section>
-  <footer>PsicoGeriatria · Protótipo para revisão clínica · Os dados selecionados ficam no navegador durante a sessão.</footer>
+  <footer class="site-footer">
+    <p class="footer-brand">PsicoGeriatria · apoio à decisão clínica em psicogeriatria</p>
+    <p>Responsável: <strong>Dr. Matheus de Oliveira Barros</strong> — CRM-SP 209.408 · RQE Clínica Médica 144901 · Geriatria (EPM-Unifesp)</p>
+    <p>Última revisão clínica: dezembro de 2026.</p>
+    <p>Ferramenta destinada a médicos, como apoio à decisão. Não substitui o julgamento clínico individualizado, a avaliação presencial nem a bula vigente. Os dados selecionados ficam no navegador durante a sessão.</p>
+  </footer>
 </main>
 <dialog id="drug-dialog" aria-labelledby="dialog-title">
   <header class="drug-dialog-header">

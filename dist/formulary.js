@@ -15,7 +15,7 @@ Object.assign(sources, {
   doseBupropionXL:['GSK · Bula profissional Wellbutrin XL','https://br.gsk.com/media/m42jfmk2/wellbutrin-xl.pdf'],
   doseBupropionFDA:['FDA · Bula Wellbutrin XL','https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/021515s046lbl.pdf'],
   doseTrazodoneUS:['DailyMed · Bula trazodona','https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9265f4f6-df24-4495-9dbf-e3fcfa4c864d'],
-  doseAgomelatine:['Servier · Bula profissional Valdoxan','https://servier.com.br/wp-content/uploads/sites/42/2025/09/bula_profissional_VALDOXAN.pdf'],
+  doseAgomelatine:['Servier · Bula profissional Valdoxan','https://servier.com.br/app/uploads/sites/3/2026/07/VALDOXAN_25MG_BULA-PS.pdf'],
   doseRemeron:['Organon · Bula profissional Remeron Soltab','https://www.organon.com/brazil/wp-content/uploads/sites/33/2023/06/remeron_soltab_bula_profissional.pdf'],
   doseParnate:['GSK · Bula profissional Parnate','https://br.gsk.com/media/vzrcazds/parnate.pdf'],
   spsMonitor:['NHS SPS · Monitorização durante trocas','https://sps.nhs.uk/articles/monitoring-a-person-during-and-after-antidepressant-switching/'],

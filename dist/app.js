@@ -129,20 +129,92 @@ function renderAntiAmyloid({pending,exclusions}) {
   </section>`;
 }
 
+const exampleScenarios = {
+  depression:{condition:'depression',cognition:'preserved',subtype:'episode',targets:['insomnia','appetite']},
+  bpsd:{condition:'bpsd',cognition:'alzheimer',subtype:'agitation'},
+};
+let mobileResultsArmed = false;
+
+function scenarioIsComplete() {
+  if (!state.condition || !state.cognition) return false;
+  if (state.condition==='cognitive') return !cognitiveNeedsStage(state.cognition) || Boolean(state.subtype);
+  return Boolean(state.subtype);
+}
+
+function renderEmptyGuide(plan) {
+  return `<section class="panel empty-guide" aria-labelledby="empty-guide-title">
+    <p class="eyebrow">PRIMEIRO USO</p>
+    <h2 id="empty-guide-title">Como chegar às opções em três passos</h2>
+    <p class="section-note">${escapeHTML(plan.text)}</p>
+    <ol class="guide-steps">
+      <li><strong>Quadro e cognição.</strong> Escolha o quadro principal, o perfil cognitivo e a apresentação clínica.</li>
+      <li><strong>Sintomas e riscos.</strong> Marque prioridades, vulnerabilidades e o contexto de segurança da pessoa idosa.</li>
+      <li><strong>Compare as opções.</strong> Leia o racional, os efeitos e abra a ficha de cada medicamento.</li>
+    </ol>
+    <div class="example-row">
+      <p>Ou veja a ferramenta em ação:</p>
+      <button type="button" class="button outline" data-example="depression">Ver exemplo: depressão com insônia</button>
+      <button type="button" class="button outline" data-example="bpsd">Ver exemplo: agitação no Alzheimer</button>
+    </div>
+  </section>`;
+}
+
+function resultsAreVisible() {
+  const box=$('results')?.getBoundingClientRect();
+  if(!box) return false;
+  return box.top < window.innerHeight-72 && box.bottom > 96;
+}
+
+function updateJumpResults(hasResults) {
+  const jump=$('jump-results');
+  if(!jump) return;
+  const mobile=window.matchMedia('(max-width: 710px)').matches;
+  jump.hidden=!(mobile && hasResults && !resultsAreVisible());
+}
+
+function maybeRevealResults(hasResults) {
+  updateJumpResults(hasResults);
+  if(!hasResults) { mobileResultsArmed=false; return; }
+  if(!window.matchMedia('(max-width: 710px)').matches || mobileResultsArmed) return;
+  mobileResultsArmed=true;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('results').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+
+function loadExampleScenario(kind) {
+  const example=exampleScenarios[kind];
+  if(!example) return;
+  state={...emptyScenario(),condition:example.condition,cognition:example.cognition,subtype:example.subtype,targets:new Set(example.targets??[])};
+  compared=null;
+  $('case-status').textContent='Cenário carregado';
+  $('reset').textContent='Limpar cenário';
+  renderForm();
+  renderResults();
+  maybeRevealResults(true);
+}
+
 function renderResults() {
   if(state.condition==='reference'&&!state.safety.has('crisis')) {
     compared=null;
     $('results').innerHTML=renderClinicalReferenceResults(state);
+    maybeRevealResults(true);
     return;
   }
   const plan=clinicalPlan(state);
+  if(plan.title==='Preencha o cenário') {
+    compared=null;
+    $('results').innerHTML=renderEmptyGuide(plan);
+    updateJumpResults(false);
+    mobileResultsArmed=false;
+    return;
+  }
   const combinations=plan.combinations??[];
   const graphIds=plan.options.map(({id})=>id).filter(id=>drugs[id].profile);
   const current=compared===null ? graphIds.slice(0,3) : compared.filter(id=>graphIds.includes(id));
   compared=graphIds.length?current:null;
   const totalOptions=plan.options.length+combinations.length;
   const optionsHeading=combinations.length?'Estratégias farmacológicas combinadas':state.condition==='bpsd'?'Opções farmacológicas':plan.kind==='danger'?'Opções para revisão especializada':'Opções para discutir';
-  const options=totalOptions ? `<section class="panel options"><div class="options-head"><div><h2>${optionsHeading}</h2><p class="section-note">${combinations.length?'Cada cartão representa a associação completa; abra os componentes para revisar doses, apresentações e monitorização.':'Clique no nome para abrir a ficha e o radar individual.'}</p></div><span class="count">${totalOptions} ${totalOptions===1?'opção':'opções'}</span></div>
+  const options=totalOptions ? `<section class="panel options"><div class="options-head"><div><h2>${optionsHeading}</h2><p class="section-note">${combinations.length?'Cada cartão representa a associação completa; abra os componentes para revisar doses, apresentações e monitorização.':'Toque ou clique no nome para abrir a ficha e o radar individual.'}</p></div><span class="count">${totalOptions} ${totalOptions===1?'opção':'opções'}</span></div>
     ${combinations.length?`<div class="combination-stack">${combinations.map(renderTherapeuticCombination).join('')}</div>`:''}
     ${plan.options.length?`<div class="drug-stack">${plan.options.map(item=>renderCard(item.id,item)).join('')}</div>`:''}
     ${plan.options.some(({id})=>pricing[id])?'<p class="hint">* Estimativa mensal para 1 unidade/dia nos tratamentos orais. Quando indicado, o preço é por ampola, frasco ou dispositivo. Consulte a apresentação na ficha e as cotações em Evidências.</p>':''}</section>` : '';
@@ -157,6 +229,7 @@ function renderResults() {
   const optionsLayout=graphIds.length ? `<div class="result-grid">${options}${renderRadar(current,plan)}</div>` : options;
   const antiAmyloid = plan.antiAmyloid ? renderAntiAmyloid(plan.antiAmyloid) : '';
   $('results').innerHTML=`<section class="context ${plan.kind}" aria-label="Contexto da decisão"><span class="context-icon" aria-hidden="true">${plan.kind==='info'?'i':'!'}</span><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`;
+  maybeRevealResults(scenarioIsComplete());
 }
 
 $('case-form').addEventListener('change',(event)=>{
@@ -203,10 +276,19 @@ $('reset').addEventListener('click',()=>{
   $('case-status').textContent='Sem seleção';
   $('reset').textContent='Limpar cenário';
   compared=null;
+  mobileResultsArmed=false;
   renderForm();
   renderResults();
   $('condition').focus();
 });
+
+$('jump-results')?.addEventListener('click',()=>{
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('results').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  updateJumpResults(scenarioIsComplete());
+});
+window.addEventListener('scroll',()=>updateJumpResults(scenarioIsComplete()),{passive:true});
+window.addEventListener('resize',()=>updateJumpResults(scenarioIsComplete()));
 
 $('results').addEventListener('click',(event)=>{
   if(event.target.id==='review-amyloid-criteria') {
@@ -215,13 +297,13 @@ $('results').addEventListener('click',(event)=>{
     (Array.from(criteria.querySelectorAll('select')).find(select=>!select.value)??criteria.querySelector('summary')).focus();
     return;
   }
+  const example=event.target.closest('[data-example]');
+  if(example) {
+    loadExampleScenario(example.dataset.example);
+    return;
+  }
   if(event.target.id!=='bpsd-example') return;
-  state={...emptyScenario(),condition:'bpsd',cognition:'alzheimer',subtype:'agitation'};
-  compared=null;
-  $('case-status').textContent='Cenário carregado';
-  $('reset').textContent='Limpar cenário';
-  renderForm();
-  renderResults();
+  loadExampleScenario('bpsd');
   $('results').querySelector('.drug-name')?.focus({preventScroll:true});
 });
 

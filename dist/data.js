@@ -262,6 +262,7 @@ const pricing = {
   "lamotrigine": {
     "strength": "25 mg",
     "qty": 30,
+    "observedAt": "23/12/2026",
     "offers": [
       [
         "Drogasil",
@@ -269,9 +270,9 @@ const pricing = {
         "https://www.drogasil.com.br/lamotrigina-25mg-eurofarma-generico-30-comprimidos-c1.html"
       ],
       [
-        "Pague Menos",
-        23.29,
-        "https://www.paguemenos.com.br/lamotrigina-25mg-30-comprimidos-biochimico-generico/p"
+        "Drogasil · Prati-Donaduzzi",
+        15.20,
+        "https://www.drogasil.com.br/lamotrigina-25mg-prati-donaduzzi-genericos-com-30-comprimidos-c1.html"
       ]
     ]
   },

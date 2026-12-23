@@ -15,7 +15,7 @@ const psychiatrienetAntipsychotics = {
   risperidone:'risperidone', sulpiride:'sulpiride', ziprasidone:'rest-ap',
 };
 const psychiatrienetAntipsychoticGroups = {
-  aripiprazole:'Partial agonist', brexpiprazole:'Partial agonist', ziprasidone:'Rest AP',
+  aripiprazole:'Agonista parcial', brexpiprazole:'Agonista parcial', ziprasidone:'Demais antipsicóticos',
 };
 
 const psychiatrienetMood = {
