@@ -49,7 +49,9 @@ O conjunto atual contém 56 testes. Eles verificam cenários, exclusões de segu
 
 Qualquer hospedagem estática pode servir os arquivos de `dist/`. A página de entrada é `dist/index.html`; mantenha os arquivos vizinhos e seus nomes.
 
-A publicação atual continua sendo feita pelo projeto existente em Sites. Um commit neste repositório **não atualiza automaticamente** o domínio. Antes de publicar uma alteração, execute os testes e confira a navegação. Preserve a identidade de `.openai/hosting.json` ao atualizar o mesmo Site; outro projeto de hospedagem precisa de sua própria configuração.
+Um push ou merge em `main` executa automaticamente `node --test` e, se os testes passarem, publica o conteúdo de `dist/` no GitHub Pages para [psicogeri.com.br](https://psicogeri.com.br). O fluxo está em `.github/workflows/deploy-pages.yml`. O arquivo `dist/CNAME` registra o domínio personalizado, e `dist/.nojekyll` faz o GitHub Pages servir os arquivos estáticos sem processamento Jekyll. No repositório, a origem do GitHub Pages deve estar definida como GitHub Actions, e o domínio personalizado deve estar configurado nas opções de Pages.
+
+A publicação anterior usava o projeto existente em Sites, cuja identidade permanece em `.openai/hosting.json`. Preserve esse arquivo se ainda for necessário atualizar o mesmo Site.
 
 ## Histórico e restauração
 
