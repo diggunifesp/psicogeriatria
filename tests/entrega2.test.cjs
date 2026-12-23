@@ -28,7 +28,7 @@ test('Escalas tab, assets and service worker cache include Entrega 2 files',()=>
   assert.equal(existsSync(path.join(dist,'scales.js')),true);
   assert.equal(existsSync(path.join(dist,'scales.css')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v8/);
+  assert.match(sw,/psicogeri-v9/);
   assert.match(sw,/\.\/scales-data\.js/);
   assert.match(sw,/\.\/scales\.js/);
   assert.match(sw,/\.\/scales\.css/);
@@ -188,4 +188,10 @@ test('copyable summaries exist for every scale and the UI exposes copy, clear an
   assert.match(ui,/Abrir Cenário/);
   const css=readFileSync(path.join(dist,'scales.css'),'utf8');
   assert.match(css,/min-height:44px/);
+  assert.match(css,/\.scale-med-list\{[^}]*grid-auto-rows:max-content/);
+  assert.match(css,/\.scale-med\{[^}]*min-height:max\(44px,min-content\)/);
+  assert.match(css,/\.scale-med\{[^}]*padding:12px 14px/);
+  assert.match(css,/\.scale-med\{[^}]*align-items:center/);
+  assert.match(css,/\.scale-med input\{[^}]*margin:0/);
+  assert.match(css,/\.scale-med small\{[^}]*overflow-wrap:anywhere/);
 });
