@@ -19,7 +19,14 @@
 <meta name="twitter:title" content="PsicoGeriatria • Apoio à decisão clínica">
 <meta name="twitter:description" content="Compare opções terapêuticas em psicogeriatria a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.">
 <meta name="twitter:image" content="https://psicogeri.com.br/og-image.png">
+<meta name="theme-color" content="#67365b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PsicoGeri">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-cerebro.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="preload" href="fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
@@ -46,6 +53,7 @@
 <script src="radar.js" defer></script>
 <script src="clinical-profiles-data.js" defer></script>
 <script src="clinical-profiles.js" defer></script>
+<script src="scenario-state.js" defer></script>
 <script src="app.js" defer></script>
 <script src="dose-controls.js" defer></script>
 <script src="workflows.js" defer></script>
@@ -60,6 +68,7 @@
 </header>
 <main class="page">
   <section id="cenario" class="view">
+    <p class="print-only">PsicoGeriatria · resumo do cenário clínico. Ferramenta de apoio à decisão; não substitui o julgamento clínico individualizado.</p>
     <div class="page-title">
       <div><p class="eyebrow">CENÁRIO CLÍNICO</p><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Ferramenta para médicos compararem opções a partir do quadro clínico, dos sintomas e das vulnerabilidades da pessoa idosa.</p></div>
       <button id="reset" class="button outline" type="button">Limpar cenário</button>

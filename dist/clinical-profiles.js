@@ -76,6 +76,17 @@ function clinicalContextHTML(id,scenario) {
     ${caution.length?`<p><strong>Revisar prioridade:</strong> ${escapeHTML(caution.join(', '))}.</p>`:''}
     ${notices.length?`<ul>${notices.map(message=>`<li>${escapeHTML(message)}</li>`).join('')}</ul>`:''}</section>`;
 }
+function clinicalPertinenceHTML(id,scenario) {
+  if(!scenario) return '';
+  const profile=clinicalProfiles[id];
+  const priorities=[...scenario.targets].map(key=>clinicalPriorityLabels[key]).filter(Boolean);
+  const good=profile.tags.filter(tag=>priorities.includes(tag));
+  const caution=profile.riskTags.filter(tag=>priorities.includes(tag));
+  if(!good.length && !caution.length) return '';
+  return `<section class="clinical-context"><h3>Pertinência neste cenário</h3>
+    ${good.length?`<p><strong>Característica pertinente: ${escapeHTML(good.join(', '))}.</strong> ${escapeHTML(profile.strength)}</p>`:''}
+    ${caution.length?`<p><strong>Revisar prioridade:</strong> ${escapeHTML(caution.join(', '))}.</p>`:''}</section>`;
+}
 function clinicalProfileCardLink(id) {
   const profile=clinicalProfiles[id];
   return profile?`<button type="button" class="clinical-profile-link" data-drug="${id}" data-drug-tab="dose">${clinicalProfileKinds[profile.kind]}</button>`:'';
@@ -134,7 +145,7 @@ function clinicalProfileDialog(id,original,scenario) {
     dose:clinicalDosePanel(id),followup:clinicalFollowupPanel(id),details:original,
   };
   const labels={profile:'Perfil clínico',dose:clinicalProfileKinds[profile.kind],followup:'Seguimento e evidências',details:'Apresentações e acesso'};
-  return `${clinicalContextHTML(id,scenario)}<div class="clinical-tabs" role="tablist" aria-label="Conteúdo da ficha">${Object.keys(panels).map((key,index)=>`<button type="button" role="tab" id="clinical-tab-${key}" aria-controls="clinical-panel-${key}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" data-clinical-tab="${key}">${labels[key]}</button>`).join('')}</div>${Object.entries(panels).map(([key,body],index)=>`<section class="clinical-tab-panel" id="clinical-panel-${key}" role="tabpanel" aria-labelledby="clinical-tab-${key}" ${index===0?'':'hidden'}>${body}</section>`).join('')}`;
+  return `${clinicalPertinenceHTML(id,scenario)}<div class="clinical-tabs" role="tablist" aria-label="Conteúdo da ficha">${Object.keys(panels).map((key,index)=>`<button type="button" role="tab" id="clinical-tab-${key}" aria-controls="clinical-panel-${key}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" data-clinical-tab="${key}">${labels[key]}</button>`).join('')}</div>${Object.entries(panels).map(([key,body],index)=>`<section class="clinical-tab-panel" id="clinical-panel-${key}" role="tabpanel" aria-labelledby="clinical-tab-${key}" ${index===0?'':'hidden'}>${body}</section>`).join('')}`;
 }
 function activateClinicalProfileTab(key,{focus=false}={}) {
   const button=document.querySelector(`[data-clinical-tab="${key}"]`);
