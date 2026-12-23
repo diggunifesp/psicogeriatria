@@ -152,7 +152,7 @@ test('PWA manifest, icons and service worker are present and valid',()=>{
   assert.match(html,/rel="apple-touch-icon" href="apple-touch-icon.png"/);
   assert.match(html,/name="theme-color" content="#67365b"/);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v4/);
+  assert.match(sw,/psicogeri-v5/);
   assert.match(sw,/caches\.delete/);
   assert.match(sw,/networkFirst/);
   assert.match(sw,/cacheFirst/);

@@ -147,9 +147,9 @@ function renderEmptyGuide(plan) {
     <h2 id="empty-guide-title">Como chegar às opções em três passos</h2>
     <p class="section-note">${escapeHTML(plan.text)}</p>
     <ol class="guide-steps">
-      <li><strong>Quadro e cognição.</strong> Escolha o quadro principal, o perfil cognitivo e a apresentação clínica.</li>
-      <li><strong>Sintomas e riscos.</strong> Marque prioridades, vulnerabilidades e o contexto de segurança da pessoa idosa.</li>
-      <li><strong>Compare as opções.</strong> Leia o racional, os efeitos e abra a ficha de cada medicamento.</li>
+      <li><span><strong>Quadro e cognição.</strong> Escolha o quadro principal, o perfil cognitivo e a apresentação clínica.</span></li>
+      <li><span><strong>Sintomas e riscos.</strong> Marque prioridades, vulnerabilidades e o contexto de segurança da pessoa idosa.</span></li>
+      <li><span><strong>Compare as opções.</strong> Leia o racional, os efeitos e abra a ficha de cada medicamento.</span></li>
     </ol>
     <div class="example-row">
       <p>Ou veja a ferramenta em ação:</p>

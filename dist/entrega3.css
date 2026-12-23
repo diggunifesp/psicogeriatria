@@ -39,7 +39,7 @@
 .deprescribing-table th{background:#fcf8f5}
 .deprescribing-simulator{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fcf9f5}
 .deprescribing-steps{list-style:none;padding:0;display:grid;gap:10px;margin:12px 0 0}
-.deprescribing-steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.deprescribing-steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .deprescribing-warning{margin-top:12px;padding:10px 12px;border-left:3px solid #b87429;background:#faf2e5;color:#493526;font-size:13px}
 @media(max-width:980px){.interaction-layout{grid-template-columns:1fr}}
 @media(max-width:710px){
