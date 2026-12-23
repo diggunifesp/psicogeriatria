@@ -19,7 +19,7 @@ const api=vm.runInContext(`({
 
 const ids=Object.keys(api.drugs);
 
-test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay aligned with the eight-tab shell',()=>{
+test('upgrade assets, dysphagia filter chip, acute reference and cache v8 stay aligned with the eight-tab shell',()=>{
   assert.match(html,/data-tab="cenario"/);
   assert.equal([...html.matchAll(/data-tab="/g)].length,8);
   assert.doesNotMatch(html,/data-tab="alertas"/);
@@ -37,7 +37,7 @@ test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay a
     assert.equal(existsSync(path.join(dist,file)),true,file);
   }
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v7/);
+  assert.match(sw,/psicogeri-v8/);
   assert.match(sw,/\.\/dysphagia\.js/);
   assert.match(sw,/\.\/practical-monitoring\.js/);
   assert.match(sw,/\.\/acute-alerts-data\.js/);

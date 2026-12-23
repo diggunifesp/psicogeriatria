@@ -19,7 +19,7 @@ const api=vm.runInContext(`({
 const idsOf=(result)=>Array.from(result.findings,item=>item.id);
 const finding=(result,id)=>result.findings.find(item=>item.id===id);
 
-test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and service worker v7',()=>{
+test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and service worker v8',()=>{
   assert.match(html,/data-tab="interacoes"/);
   assert.match(html,/data-tab="desprescricao"/);
   assert.match(html,/id="interacoes"/);
@@ -36,7 +36,7 @@ test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and ser
   assert.equal(existsSync(path.join(dist,'interactions-data.js')),true);
   assert.equal(existsSync(path.join(dist,'deprescribing-data.js')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v7/);
+  assert.match(sw,/psicogeri-v8/);
   assert.match(sw,/\.\/interactions-data\.js/);
   assert.match(sw,/\.\/deprescribing-data\.js/);
   assert.match(sw,/\.\/interactions\.js/);
