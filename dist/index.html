@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="clinical-profiles.css">
 <link rel="stylesheet" href="scales.css">
 <link rel="stylesheet" href="entrega3.css">
+<link rel="stylesheet" href="clinical-upgrade.css">
 <script src="data.js" defer></script>
 <script src="formulary.js" defer></script>
 <script src="clinical-catalog.js" defer></script>
@@ -59,12 +60,16 @@
 <script src="scales-data.js" defer></script>
 <script src="interactions-data.js" defer></script>
 <script src="deprescribing-data.js" defer></script>
+<script src="dysphagia.js" defer></script>
+<script src="practical-monitoring.js" defer></script>
+<script src="acute-alerts-data.js" defer></script>
 <script src="app.js" defer></script>
 <script src="dose-controls.js" defer></script>
 <script src="workflows.js" defer></script>
 <script src="scales.js" defer></script>
 <script src="interactions.js" defer></script>
 <script src="deprescribing.js" defer></script>
+<script src="acute-alerts.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -78,15 +83,22 @@
         <button type="button" class="nav-close" id="nav-close" aria-label="Fechar menu">×</button>
       </div>
       <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#desprescricao" data-tab="desprescricao">Desprescrição</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#interacoes" data-tab="interacoes">Interações</a><a href="#escalas" data-tab="escalas">Escalas</a><a href="#evidencias" data-tab="evidencias">Evidências</a><span id="nav-indicator" class="nav-indicator" aria-hidden="true" hidden></span></nav>
+      <div class="nav-drawer-footer">
+        <button type="button" class="button alert-trigger" data-open-acute-alerts>Alertas graves / Condutas agudas</button>
+      </div>
     </div>
   </div>
 </header>
 <main class="page">
+  <div class="acute-alert-banner" role="region" aria-label="Alertas graves e condutas agudas">
+    <div><strong>Alertas graves / Condutas agudas</strong><p>Agitação e delirium, lítio, síndrome serotoninérgica, SNM, hiponatremia e QTc no idoso.</p></div>
+    <button type="button" class="button alert-trigger" data-open-acute-alerts>Abrir condutas agudas</button>
+  </div>
   <section id="cenario" class="view">
     <p class="print-only">PsicoGeriatria · resumo do cenário clínico. Ferramenta de apoio à decisão; não substitui o julgamento clínico individualizado.</p>
     <div class="page-title">
       <div><p class="eyebrow">CENÁRIO CLÍNICO</p><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Ferramenta de apoio à decisão clínica</p></div>
-      <button id="reset" class="button outline" type="button">Limpar cenário</button>
+      <div class="page-title-actions"><button type="button" class="button alert-trigger" data-open-acute-alerts>Alertas graves / Condutas agudas</button><button id="reset" class="button outline" type="button">Limpar cenário</button></div>
     </div>
     <div class="workspace">
       <aside class="panel case-panel" aria-label="Configuração do cenário">
@@ -114,6 +126,7 @@
   <section id="medicamentos" class="view" hidden>
     <div class="page-title"><div><span class="eyebrow">FICHAS DE REFERÊNCIA</span><h1>Medicamentos<span>.</span></h1><p>Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.</p></div></div>
     <div class="panel catalog-controls"><div><label for="drug-search">Buscar por nome ou classe</label><input id="drug-search" type="search" placeholder="Ex. sertralina, ISRS…"></div><div><label for="drug-category">Classe</label><select id="drug-category"><option value="">Todas as classes</option></select></div><label class="toggle-line"><input id="drug-sus" type="checkbox"> Com presença na RENAME ou REMUME SP</label></div>
+    <div class="catalog-filter-row"><label class="catalog-filter-chip"><input id="drug-dysphagia" type="checkbox"> Alternativa para disfagia</label></div>
     <div class="catalog-applications"><label for="drug-application">Aplicação clínica nas fichas ampliadas</label><select id="drug-application"></select><p class="hint">30 fichas incluem aplicações e evidências detalhadas. Sem filtro, o catálogo completo permanece disponível.</p></div>
     <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
   </section>
@@ -193,7 +206,7 @@
     </div>
   </section>
   <section id="interacoes" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">SEGURANÇA MEDICAMENTOSA</span><h1>Interações<span>.</span></h1><p>Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.</p></div></div>
+    <div class="page-title"><div><span class="eyebrow">SEGURANÇA MEDICAMENTOSA</span><h1>Interações<span>.</span></h1><p>Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.</p></div><div class="page-title-actions"><button type="button" class="button alert-trigger" data-open-acute-alerts>Alertas graves / Condutas agudas</button></div></div>
     <div id="interaction-panel">
       <div class="interaction-layout">
         <section class="panel interaction-form">
@@ -230,6 +243,15 @@
     <form method="dialog"><button type="submit" class="close" aria-label="Fechar ficha" autofocus>×</button></form>
   </header>
   <div id="dialog-content"></div>
+</dialog>
+<dialog id="acute-alerts-dialog" aria-labelledby="acute-alerts-title">
+  <header class="acute-alerts-header">
+    <span class="eyebrow">REFERÊNCIA DE EMERGÊNCIA</span>
+    <h2 id="acute-alerts-title" tabindex="-1">Alertas graves / Condutas agudas</h2>
+    <p>Situações potencialmente graves em psicogeriatria, com quando suspeitar, conduta imediata e o que evitar.</p>
+    <form method="dialog"><button type="submit" class="close" aria-label="Fechar alertas graves">×</button></form>
+  </header>
+  <div id="acute-alerts-body" class="acute-alerts-body"></div>
 </dialog>
 </body>
 </html>

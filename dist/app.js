@@ -382,15 +382,17 @@ function renderCatalog() {
   const badgeMode=$('drug-sus').checked;
   const category=$('drug-category').value;
   const application=$('drug-application').value;
+  const dysphagiaOnly=$('drug-dysphagia')?.checked;
   const matches=Object.keys(drugs).filter(id=>{
     const d=drugs[id];
-    return (!badgeMode||d.sus) && (!category||d.category===category) && (!application||clinicalProfileApplications(id).includes(application)) && normalize(d.name+' '+d.group+' '+commercialSearchTerms(id)).includes(query);
+    return (!badgeMode||d.sus) && (!category||d.category===category) && (!application||clinicalProfileApplications(id).includes(application)) && (!dysphagiaOnly||dysphagiaFriendly(id)) && normalize(d.name+' '+d.group+' '+commercialSearchTerms(id)).includes(query);
   }).sort((a,b)=>drugs[a].name.localeCompare(drugs[b].name,'pt-BR'));
   $('catalog-count').textContent=matches.length+' '+(matches.length===1?'medicamento':'medicamentos');
   $('catalog').innerHTML=matches.map(id=>renderCard(id)).join('') || '<p class="panel empty">Nenhum medicamento encontrado.</p>';
 }
 $('drug-search').addEventListener('input',renderCatalog);
 $('drug-sus').addEventListener('change',renderCatalog);
+$('drug-dysphagia')?.addEventListener('change',renderCatalog);
 $('drug-category').innerHTML=dropdown(Object.entries(categories),'Todas as classes','');
 $('drug-category').addEventListener('change',renderCatalog);
 
@@ -454,7 +456,7 @@ function openDrug(id,{tab='profile',scenario=null}={}) {
     ${restrictionBlock}<h3>Monitorização clínica e laboratorial</h3><ul class="monitor-list">${monitoringPlan(id).map(([label,text])=>`<li><strong>${label}.</strong> ${text}</li>`).join('')}</ul>
     ${treatmentGuide}<h3>${accessTitle}</h3><p>${access}</p>
     ${price}`;
-  drugDialogContent.innerHTML=`${patientContextBannerHTML(id,context)}${drugQuickActionsHTML(id)}${clinicalProfileDialog(id,originalContent,context)}`;
+  drugDialogContent.innerHTML=`${patientContextBannerHTML(id,context)}${typeof drugHighSeverityHTML==='function'?drugHighSeverityHTML(id):''}${typeof dysphagiaSheetHTML==='function'?dysphagiaSheetHTML(id):''}${typeof practicalMonitoringHTML==='function'?practicalMonitoringHTML(id):''}${drugQuickActionsHTML(id)}${clinicalProfileDialog(id,originalContent,context)}`;
   activateClinicalProfileTab(tab);
   if(!drugDialog.open) drugDialog.showModal();
   drugDialogContent.scrollTop = 0;

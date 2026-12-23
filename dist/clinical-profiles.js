@@ -125,7 +125,7 @@ function clinicalDosePanel(id) {
       <div class="clinical-dose-grid"><div class="clinical-chart"><div id="clinical-thresholds">${clinicalThresholdHTML(id,value)}</div><div class="clinical-legend">${Object.entries(clinicalProfileStatuses).map(([key,label])=>`<span><i style="background:${clinicalProfileColors[key]}"></i>${label}</span>`).join('')}</div><p id="clinical-dose-help" class="hint">${serum?'Consenso de manutenção bipolar por idade. Não calcula dose oral nem estabelece limites absolutos de toxicidade.':'As bandas mostram faixas publicadas e se sobrepõem. Não representam receptores que ligam ou desligam nem probabilidade de resposta.'}</p></div>
       <div id="clinical-dose-uses" class="clinical-dose-uses" aria-live="polite">${clinicalDoseSelectionHTML(id,value)}</div></div>`:
       `${steps}<p class="clinical-note">Este perfil descreve ${profile.kind==='formulation'?'características das formulações':profile.kind==='titration'?'etapas de titulação e segurança':'aplicações clínicas'}. Não há limiar numérico que diferencie os usos nesta ficha.</p>${profile.indications.map(row=>clinicalIndicationHTML(row,profile)).join('')}`}
-    <p class="clinical-note">${escapeHTML(profile.note)}</p><p class="clinical-warning">${escapeHTML(profile.warning)}</p>
+    <p class="clinical-note">${escapeHTML(profile.note)}</p><aside class="clinical-alert is-high" role="alert"><span class="severity-badge">Atenção clínica</span><p class="clinical-warning">${escapeHTML(profile.warning)}</p></aside>
     <details class="clinical-all-uses"><summary>Todos os usos e limites da ficha</summary>${profile.indications.map(row=>clinicalIndicationHTML(row,profile)).join('')}</details>
     <p class="hint">${serum?'Litemia não é dose em mg. A coleta, função renal, idade e interações precisam ser interpretadas em conjunto.':'Faixas em adultos ou estudos específicos; não são doses iniciais nem metas de titulação geriátrica. Confira indicação, formulação e bula brasileira.'}</p></section>`;
 }
@@ -141,7 +141,7 @@ function clinicalProfileDialog(id,original,scenario) {
   if(!profile) return original;
   const radar=drugs[id].profile?renderIndividualRadar(id):'';
   const panels={
-    profile:`<div class="clinical-profile-summary"><section><h3>Características que podem favorecer a consideração</h3><p>${escapeHTML(profile.strength)}</p></section><section><h3>Pontos de atenção</h3><p>${escapeHTML(profile.warning)}</p></section></div>${radar}<p class="hint">O radar é qualitativo e permanece independente da dose de referência.</p>`,
+    profile:`<div class="clinical-profile-summary"><section><h3>Características que podem favorecer a consideração</h3><p>${escapeHTML(profile.strength)}</p></section><section><h3>Pontos de atenção</h3><aside class="clinical-alert is-high" role="alert"><span class="severity-badge">Atenção clínica</span><p>${escapeHTML(profile.warning)}</p></aside></section></div>${radar}<p class="hint">O radar é qualitativo e permanece independente da dose de referência.</p>`,
     dose:clinicalDosePanel(id),followup:clinicalFollowupPanel(id),details:original,
   };
   const labels={profile:'Perfil clínico',dose:clinicalProfileKinds[profile.kind],followup:'Seguimento e evidências',details:'Apresentações e acesso'};

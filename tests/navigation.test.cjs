@@ -120,5 +120,5 @@ test('desktop aligns Cenário with the main column and mobile opens a left drawe
   assert.match(app,/nav-backdrop/);
   assert.match(app,/closeNavDrawer/);
   assert.doesNotMatch(app,/function updateNavScrollState/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v6/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v7/);
 });
