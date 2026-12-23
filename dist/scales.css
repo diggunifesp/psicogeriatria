@@ -16,8 +16,8 @@
 .scale-choice-distress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .scale-filters{display:flex;flex-wrap:wrap;gap:8px}
 .scale-med-list{display:grid;gap:8px;max-height:520px;overflow:auto;padding-right:4px;grid-auto-rows:max-content;align-content:start}
-.scale-med{display:flex;gap:12px;align-items:flex-start;min-height:max(44px,min-content);height:auto;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;overflow:visible}
-.scale-med input{width:18px;height:18px;margin:3px 0 0;flex:none}
+.scale-med{display:flex;gap:12px;align-items:center;min-height:max(44px,min-content);height:auto;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;overflow:visible}
+.scale-med input{width:18px;height:18px;margin:0;flex:none}
 .scale-med>span{min-width:0;flex:1}
 .scale-med strong{display:block;font-size:14px;line-height:1.35}
 .scale-med small{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}

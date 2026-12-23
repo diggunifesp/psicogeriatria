@@ -191,5 +191,7 @@ test('copyable summaries exist for every scale and the UI exposes copy, clear an
   assert.match(css,/\.scale-med-list\{[^}]*grid-auto-rows:max-content/);
   assert.match(css,/\.scale-med\{[^}]*min-height:max\(44px,min-content\)/);
   assert.match(css,/\.scale-med\{[^}]*padding:12px 14px/);
+  assert.match(css,/\.scale-med\{[^}]*align-items:center/);
+  assert.match(css,/\.scale-med input\{[^}]*margin:0/);
   assert.match(css,/\.scale-med small\{[^}]*overflow-wrap:anywhere/);
 });
