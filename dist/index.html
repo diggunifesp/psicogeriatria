@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="clinical-profiles.css">
+<link rel="stylesheet" href="scales.css">
 <script src="data.js" defer></script>
 <script src="formulary.js" defer></script>
 <script src="clinical-catalog.js" defer></script>
@@ -54,15 +55,17 @@
 <script src="clinical-profiles-data.js" defer></script>
 <script src="clinical-profiles.js" defer></script>
 <script src="scenario-state.js" defer></script>
+<script src="scales-data.js" defer></script>
 <script src="app.js" defer></script>
 <script src="dose-controls.js" defer></script>
 <script src="workflows.js" defer></script>
+<script src="scales.js" defer></script>
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="#cenario" aria-label="PsicoGeriatria, cenário clínico"><img class="brand-mark" src="psicogeriatria-marca-cerebro.png" width="41" height="41" alt=""><span>Psico<span class="brand-accent">Geriatria</span><small>Apoio à decisão clínica</small></span></a>
-    <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário clínico</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#evidencias" data-tab="evidencias">Evidências</a><span id="nav-indicator" class="nav-indicator" aria-hidden="true" hidden></span></nav>
+    <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário clínico</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#escalas" data-tab="escalas">Escalas</a><a href="#evidencias" data-tab="evidencias">Evidências</a><span id="nav-indicator" class="nav-indicator" aria-hidden="true" hidden></span></nav>
     <p class="edition">Uso profissional · apoio à decisão</p>
   </div>
 </header>
@@ -168,6 +171,11 @@
       </form>
       <div id="combo-result" class="workflow-result" aria-live="polite" aria-label="Opções de associação" tabindex="-1"><section class="panel empty">Informe o tratamento em uso para comparar opções de associação.</section></div>
     </div>
+  </section>
+  <section id="escalas" class="view" hidden>
+    <div class="page-title"><div><span class="eyebrow">ESCALAS E CALCULADORAS</span><h1>Escalas<span>.</span></h1><p>Aplique a carga anticolinérgica e as escalas GDS-15, PHQ-9, CAM e NPI-Q, com escore ao vivo e resumo para o prontuário.</p></div></div>
+    <div id="scale-tools" class="scale-tools" role="tablist" aria-label="Instrumentos clínicos"></div>
+    <div id="scale-body"></div>
   </section>
   <section id="evidencias" class="view" hidden>
     <div class="page-title"><div><span class="eyebrow">REFERÊNCIAS E CRITÉRIOS</span><h1>Evidências<span>.</span></h1><p>Consulte as fontes e veja como a ferramenta organiza as opções.</p></div></div>

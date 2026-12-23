@@ -1,4 +1,4 @@
-const SCENARIO_TABS = ['cenario','medicamentos','trocas','associacoes','evidencias'];
+const SCENARIO_TABS = ['cenario','medicamentos','trocas','associacoes','escalas','evidencias'];
 const SCENARIO_LIST_PARAMS = {
   sintomas:'targets',
   comportamentos:'behaviors',
