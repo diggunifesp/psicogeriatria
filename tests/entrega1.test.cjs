@@ -130,6 +130,7 @@ test('cross-tab context reuses existing exclusion and precaution rules',()=>{
   const actions=api.drugQuickActionsHTML('sertraline');
   assert.match(actions,/data-switch-drug="sertraline"/);
   assert.match(actions,/data-assoc-drug="sertraline"/);
+  assert.match(actions,/data-check-interactions="sertraline"/);
 });
 
 test('PWA manifest, icons and service worker are present and valid',()=>{
@@ -151,7 +152,7 @@ test('PWA manifest, icons and service worker are present and valid',()=>{
   assert.match(html,/rel="apple-touch-icon" href="apple-touch-icon.png"/);
   assert.match(html,/name="theme-color" content="#67365b"/);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v2/);
+  assert.match(sw,/psicogeri-v3/);
   assert.match(sw,/caches\.delete/);
   assert.match(sw,/networkFirst/);
   assert.match(sw,/cacheFirst/);

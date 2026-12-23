@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="clinical-profiles.css">
 <link rel="stylesheet" href="scales.css">
+<link rel="stylesheet" href="entrega3.css">
 <script src="data.js" defer></script>
 <script src="formulary.js" defer></script>
 <script src="clinical-catalog.js" defer></script>
@@ -56,10 +57,14 @@
 <script src="clinical-profiles.js" defer></script>
 <script src="scenario-state.js" defer></script>
 <script src="scales-data.js" defer></script>
+<script src="interactions-data.js" defer></script>
+<script src="deprescribing-data.js" defer></script>
 <script src="app.js" defer></script>
 <script src="dose-controls.js" defer></script>
 <script src="workflows.js" defer></script>
 <script src="scales.js" defer></script>
+<script src="interactions.js" defer></script>
+<script src="deprescribing.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -107,6 +112,11 @@
   </section>
   <section id="trocas" class="view" hidden>
     <div class="page-title"><div><span class="eyebrow">TROCAS E COMBINAÇÕES</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
+    <div class="entrega3-mode" role="group" aria-label="Modalidade da aba Trocas">
+      <button type="button" class="is-active" data-trocas-mode="switches" aria-pressed="true">Trocas entre fármacos</button>
+      <button type="button" data-trocas-mode="deprescribing" aria-pressed="false">Desprescrição gradual</button>
+    </div>
+    <div id="switch-panel">
     <div class="workflow switch-workflow">
       <form class="panel workflow-form" id="switch-form">
         <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2 id="switch-heading">Escolha o par</h2><p id="switch-hint">Escolha entre trocar e suspender um antidepressivo.</p></div></div>
@@ -130,9 +140,27 @@
       </form>
       <div id="switch-result" class="workflow-result" aria-live="polite"><section class="panel empty">Selecione o medicamento atual e o de destino.</section></div>
     </div>
+    </div>
+    <div id="deprescribing-panel" hidden></div>
   </section>
   <section id="associacoes" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>Associações<span>.</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
+    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>Associações<span>.</span></h1><p>Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.</p></div></div>
+    <div class="entrega3-mode" role="group" aria-label="Modalidade da aba Associações">
+      <button type="button" class="is-active" data-assoc-page-mode="interactions" aria-pressed="true">Verificador de interações (2–3+ fármacos)</button>
+      <button type="button" data-assoc-page-mode="combinations" aria-pressed="false">Combinações clínicas</button>
+    </div>
+    <div id="interaction-panel">
+      <div class="interaction-layout">
+        <section class="panel interaction-form">
+          <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2>Verificador de interações</h2><p>Inclui os 69 psicotrópicos do catálogo e co-medicações de alto risco em idosos.</p></div></div>
+          <div class="field"><label for="interaction-search">Buscar e adicionar fármaco</label><input id="interaction-search" type="search" placeholder="Ex. lítio, ibuprofeno, oxibutinina…" autocomplete="off"></div>
+          <div id="interaction-chips" class="interaction-chips" aria-live="polite"></div>
+          <div id="interaction-suggestions" class="interaction-suggestions"></div>
+        </section>
+        <div id="interaction-results" class="interaction-results" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="association-panel" hidden>
     <div class="workflow">
       <form class="panel workflow-form association-form" id="combo-form">
         <div class="panel-heading"><span class="mini-icon" aria-hidden="true">+</span><div><h2>Tratamento em uso</h2><p>O que está sendo tratado e o que ainda precisa melhorar?</p></div></div>
@@ -170,6 +198,7 @@
         <p class="hint association-scope">Opções para discussão clínica. A escolha e a prescrição dependem da avaliação individual.</p>
       </form>
       <div id="combo-result" class="workflow-result" aria-live="polite" aria-label="Opções de associação" tabindex="-1"><section class="panel empty">Informe o tratamento em uso para comparar opções de associação.</section></div>
+    </div>
     </div>
   </section>
   <section id="escalas" class="view" hidden>
