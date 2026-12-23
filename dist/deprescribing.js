@@ -1,31 +1,11 @@
 const deprescribingState = {
-  mode:'switches',
   guideId:'bzd',
   drugId:'clonazepam',
   startDose:'2',
+  highlight:false,
 };
 
 const deprescribingEscape = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function setTrocasMode(mode) {
-  deprescribingState.mode=mode==='deprescribing'?'deprescribing':'switches';
-  const switches=document.getElementById('switch-panel');
-  const guides=document.getElementById('deprescribing-panel');
-  if(switches) switches.hidden=deprescribingState.mode!=='switches';
-  if(guides) guides.hidden=deprescribingState.mode!=='deprescribing';
-  document.querySelectorAll('[data-trocas-mode]').forEach(button=>{
-    const active=button.dataset.trocasMode===deprescribingState.mode;
-    button.classList.toggle('is-active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
-  const title=document.querySelector('#trocas .page-title p');
-  if(title) {
-    title.textContent=deprescribingState.mode==='deprescribing'
-      ? 'Guias práticos de redução gradual em idosos, com comparativo entre retirada e recaída e plano copiável para o prontuário.'
-      : 'Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.';
-  }
-  if(deprescribingState.mode==='deprescribing') renderDeprescribing();
-}
 
 function currentGuide() {
   return findDeprescribingGuide(deprescribingState.guideId)??DEPRESCRIBING_GUIDES[0];
@@ -39,7 +19,7 @@ function renderDeprescribing() {
   const drug=findDeprescribingDrug(guide.id,deprescribingState.drugId)??guide.drugs[0];
   if(!deprescribingState.startDose) deprescribingState.startDose=String(drug.typical);
   const schedule=generateTaperSchedule({guideId:guide.id,drugId:drug.id,startDose:deprescribingState.startDose});
-  const guideButtons=DEPRESCRIBING_GUIDES.map(item=>`<button type="button" class="${item.id===guide.id?'is-active':''}" data-deprescribing-guide="${item.id}" aria-pressed="${item.id===guide.id}">${deprescribingEscape(item.short)}</button>`).join('');
+  const guideButtons=DEPRESCRIBING_GUIDES.map(item=>`<button type="button" class="${item.id===guide.id?'is-active':''}${deprescribingState.highlight&&item.id===guide.id?' is-highlighted':''}" data-deprescribing-guide="${item.id}" aria-pressed="${item.id===guide.id}">${deprescribingEscape(item.short)}</button>`).join('');
   const consider=guide.consider.map(item=>`<li>${deprescribingEscape(item)}</li>`).join('');
   const taper=guide.taper.map(item=>`<li>${deprescribingEscape(item)}</li>`).join('');
   const monitor=guide.monitor.map(item=>`<li>${deprescribingEscape(item)}</li>`).join('');
@@ -47,7 +27,7 @@ function renderDeprescribing() {
   const steps=schedule.ok?schedule.steps.map(step=>`<li><span class="step-number">${step.index}</span><div><strong>${deprescribingEscape(step.weekLabel)}</strong><p>${deprescribingEscape(step.doseLabel)} · ${step.percent}% da dose inicial</p><p class="hint">${deprescribingEscape(step.note)}</p></div></li>`).join(''):'';
   root.innerHTML=`
     <div class="deprescribing-guides" role="group" aria-label="Classes de desprescrição">${guideButtons}</div>
-    <article class="panel deprescribing-card">
+    <article class="panel deprescribing-card${deprescribingState.highlight?' is-highlighted':''}" ${deprescribingState.highlight?'id="deprescribing-highlight"':''}>
       <p class="eyebrow">GUIA PRÁTICO</p>
       <h2>${deprescribingEscape(guide.title)}</h2>
       <p>${deprescribingEscape(guide.summary)}</p>
@@ -109,26 +89,26 @@ function openDeprescribingGuide(guideId='bzd') {
     deprescribingState.drugId=guide.drugs[0].id;
     deprescribingState.startDose=String(guide.drugs[0].typical);
   }
-  setTrocasMode('deprescribing');
-  location.hash='trocas';
+  deprescribingState.highlight=true;
+  renderDeprescribing();
+  if(document.getElementById('drug-dialog')?.open) document.getElementById('drug-dialog').close();
+  location.hash='desprescricao';
+  const card=document.getElementById('deprescribing-highlight');
+  card?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function initDeprescribing() {
-  const root=document.getElementById('trocas');
+  const root=document.getElementById('desprescricao');
   if(!root) return;
-  setTrocasMode('switches');
+  renderDeprescribing();
   root.addEventListener('click',(event)=>{
-    const mode=event.target.closest('[data-trocas-mode]');
-    if(mode) {
-      setTrocasMode(mode.dataset.trocasMode);
-      return;
-    }
     const guide=event.target.closest('[data-deprescribing-guide]');
     if(guide) {
       deprescribingState.guideId=guide.dataset.deprescribingGuide;
       const selected=findDeprescribingGuide(deprescribingState.guideId);
       deprescribingState.drugId=selected.drugs[0].id;
       deprescribingState.startDose=String(selected.drugs[0].typical);
+      deprescribingState.highlight=false;
       renderDeprescribing();
     }
     if(event.target.closest('[data-deprescribing-copy]')) {

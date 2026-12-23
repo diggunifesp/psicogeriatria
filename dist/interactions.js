@@ -1,33 +1,9 @@
 const interactionState = {
   query:'',
   selected:[],
-  mode:'interactions',
 };
 
 const interactionEscape = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function associationModeRoot() {
-  return document.getElementById('associacoes');
-}
-
-function setAssociationMode(mode) {
-  interactionState.mode=mode==='combinations'?'combinations':'interactions';
-  const checker=document.getElementById('interaction-panel');
-  const combos=document.getElementById('association-panel');
-  if(checker) checker.hidden=interactionState.mode!=='interactions';
-  if(combos) combos.hidden=interactionState.mode!=='combinations';
-  document.querySelectorAll('[data-assoc-page-mode]').forEach(button=>{
-    const active=button.dataset.assocPageMode===interactionState.mode;
-    button.classList.toggle('is-active',active);
-    button.setAttribute('aria-pressed',String(active));
-  });
-  const title=document.querySelector('#associacoes .page-title p');
-  if(title) {
-    title.textContent=interactionState.mode==='interactions'
-      ? 'Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.'
-      : 'Compare possibilidades para ampliar a resposta ao tratamento atual.';
-  }
-}
 
 function renderInteractionSuggestions() {
   const box=document.getElementById('interaction-suggestions');
@@ -111,24 +87,17 @@ function openInteractionChecker(drugId='') {
   if(drugId && findInteractionMedication(drugId) && !interactionState.selected.includes(drugId)) {
     interactionState.selected=[...interactionState.selected,drugId];
   }
-  setAssociationMode('interactions');
   renderInteractionChecker();
   if(document.getElementById('drug-dialog')?.open) document.getElementById('drug-dialog').close();
-  location.hash='associacoes';
+  location.hash='interacoes';
   document.getElementById('interaction-search')?.focus();
 }
 
 function initInteractions() {
-  const root=associationModeRoot();
+  const root=document.getElementById('interacoes');
   if(!root) return;
-  setAssociationMode('interactions');
   renderInteractionChecker();
   root.addEventListener('click',(event)=>{
-    const mode=event.target.closest('[data-assoc-page-mode]');
-    if(mode) {
-      setAssociationMode(mode.dataset.assocPageMode);
-      return;
-    }
     const add=event.target.closest('[data-interaction-add]');
     if(add) {
       const id=add.dataset.interactionAdd;

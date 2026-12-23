@@ -510,7 +510,7 @@ function renderEvidence() {
     ['Como as vulnerabilidades afetam as opções','As exclusões incluem contraindicações e situações de forte evitação clínica. Situações de precaução, ajuste ou monitorização permanecem destacadas quando a opção ainda é discutível.', ['bula','beers','siadh','nice']],
     ['Referências clínicas anexadas','O Maudsley orienta transições, interações e vigilância. O Hazzard ajuda a contextualizar depressão, ansiedade e BPSD na geriatria. O DSM-5 orienta a distinção diagnóstica, incluindo hipomania e mania.', ['maudsley','hazzard','dsm']],
     ['Escalas clínicas e carga anticolinérgica','A aba Escalas reúne a calculadora ACB (Boustani/Campbell; Aging Brain Care 2012), a GDS-15 (Yesavage; Almeida & Almeida), o PHQ-9 (Kroenke; Santos), o CAM (Inouye; Fabbri) e o NPI-Q (Kaufer; Camozzato). Os escores apoiam o raciocínio e não substituem o diagnóstico clínico.', []],
-    ['Verificador de interações e desprescrição gradual','A aba Associações inclui o verificador de 2–3+ fármacos, com riscos farmacodinâmicos cumulativos, pares farmacocinéticos críticos e o escore ACB da Entrega 2. A aba Trocas inclui guias de desprescrição gradual em idosos baseados em deprescribing.org, Beers, STOPP/START e Maudsley. Os cronogramas são ilustrativos e o ajuste permanece individualizado.', ['beers','deprescribeZ','deprescribeAP','maudsley']],
+    ['Verificador de interações e desprescrição gradual','A aba Interações reúne o verificador de 2–3+ fármacos, com riscos farmacodinâmicos cumulativos, pares farmacocinéticos críticos e o escore ACB da Entrega 2. A aba Desprescrição reúne guias de redução gradual em idosos baseados em deprescribing.org, Beers, STOPP/START e Maudsley. Os cronogramas são ilustrativos e o ajuste permanece individualizado.', ['beers','deprescribeZ','deprescribeAP','maudsley']],
     ['Trocas, suspensão e combinações','A aba Trocas exibe em português as orientações do Psychiatrienet para trocas de antidepressivos e antipsicóticos orais, suspensão de antidepressivos e combinações de estabilizadores do humor. O roteiro de combinação considera qual medicamento já está em uso e qual será adicionado. Para desvenlafaxina, a estratégia da venlafaxina serve de base com adaptações à bula brasileira.', ['psyNetAd','psyNetAP','psyNetMood','psyNetAdGeneral','psyNetAPGeneral','psyNetMoodGeneral','doseDesvenlafaxine']],
     ['Acesso no SUS','As marcas identificam presença na RENAME 2024, na REMUME SP 2026 ou em ambas. Nas opções de associação, o acesso se refere ao novo medicamento proposto. A ferramenta distingue componente básico, CEAF conforme indicação, oferta municipal de São Paulo e ausência de acesso identificado nas listas consultadas. Bupropiona tem via específica para tabagismo. Inclusão na lista não garante dispensação para outra indicação ou estoque local.', ['rename','remume','pcdtBipolarSus','pcdtTabagismo']],
     ['Preços de varejo','O custo mensal dos tratamentos orais estima 1 unidade por dia durante 30 dias, na apresentação indicada; é uma referência financeira, não uma posologia. Usa a média simples das ofertas consultadas, proporcional à quantidade da embalagem; com uma única oferta, usa essa cotação. Nos tratamentos supervisionados, o preço é por ampola, frasco ou dispositivo e não inclui administração, exames ou acompanhamento; o custo mensal depende do esquema. Preços e estoque variam conforme marca, CEP, forma de pagamento e descontos. O desembolso em caixas inteiras pode diferir. As datas indicam quando as fontes foram consultadas; não garantem preço no fechamento. As cotações estão abaixo. A CMED publica tetos de preço, que têm outra finalidade.', ['cmed']],
@@ -527,15 +527,40 @@ function updateNavigationIndicator(animate=true) {
   const indicator=$('nav-indicator');
   const active=document.querySelector('nav [data-tab][aria-current="page"]');
   if(!indicator||!active) return;
-  const nav=indicator.parentElement.getBoundingClientRect();
+  const navEl=indicator.parentElement;
+  const nav=navEl.getBoundingClientRect();
   const item=active.getBoundingClientRect();
-  const left=item.left-nav.left-7;
+  const left=item.left-nav.left+navEl.scrollLeft-7;
   const width=item.width+14;
   const top=item.bottom-nav.top-3;
   indicator.classList.toggle('is-ready',animate&&Boolean(indicator.style.width));
   indicator.style.width=width+'px';
   indicator.style.transform=`translate3d(${left}px,${top}px,0)`;
   indicator.hidden=false;
+}
+
+function isMobileNav() {
+  return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function setNavDrawer(open) {
+  const toggle=$('nav-toggle');
+  const backdrop=$('nav-backdrop');
+  const drawer=$('nav-wrap');
+  const shouldOpen=Boolean(open)&&isMobileNav();
+  document.body.classList.toggle('nav-open',shouldOpen);
+  if(toggle) {
+    toggle.setAttribute('aria-expanded',String(shouldOpen));
+    toggle.setAttribute('aria-label',shouldOpen?'Fechar menu':'Abrir menu');
+  }
+  if(backdrop) backdrop.hidden=!shouldOpen;
+  if(drawer) drawer.setAttribute('aria-hidden',shouldOpen||!isMobileNav()?'false':'true');
+  if(shouldOpen) $('nav-close')?.focus();
+  else if(document.activeElement && drawer?.contains(document.activeElement)) toggle?.focus();
+}
+
+function closeNavDrawer() {
+  if(document.body.classList.contains('nav-open')) setNavDrawer(false);
 }
 
 function route() {
@@ -545,15 +570,31 @@ function route() {
     if (a.dataset.tab===tab) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
+  if(tab==='desprescricao' && typeof renderDeprescribing==='function') renderDeprescribing();
+  if(tab==='interacoes' && typeof renderInteractionChecker==='function') renderInteractionChecker();
+  closeNavDrawer();
   updateNavigationIndicator();
   window.scrollTo(0,0);
   if(tab!=='medicamentos' && drugDialog.open) drugDialog.close();
   syncScenarioUrl();
 }
 window.addEventListener('hashchange',route);
-window.addEventListener('resize',()=>updateNavigationIndicator(false));
+window.addEventListener('resize',()=>{
+  if(!isMobileNav()) setNavDrawer(false);
+  updateNavigationIndicator(false);
+});
 if(window.ResizeObserver) new ResizeObserver(()=>updateNavigationIndicator(false)).observe($('nav-indicator').parentElement);
 document.fonts?.ready.then(()=>updateNavigationIndicator(false));
+$('nav-toggle')?.addEventListener('click',()=>setNavDrawer(!document.body.classList.contains('nav-open')));
+$('nav-close')?.addEventListener('click',()=>setNavDrawer(false));
+$('nav-backdrop')?.addEventListener('click',()=>setNavDrawer(false));
+document.querySelector('.nav-wrap nav')?.addEventListener('click',(event)=>{
+  if(event.target.closest('[data-tab]')) closeNavDrawer();
+});
+document.addEventListener('keydown',(event)=>{
+  if(event.key==='Escape') closeNavDrawer();
+});
+setNavDrawer(false);
 initRadarInteractions(document);
 initClinicalProfiles();
 const restored=applyScenarioFromUrl();

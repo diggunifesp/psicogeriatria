@@ -28,6 +28,7 @@
 .deprescribing-guides{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .deprescribing-guides button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px}
 .deprescribing-guides button.is-active{background:var(--wash);border-color:#d7bdcf}
+.deprescribing-guides button.is-highlighted,.deprescribing-card.is-highlighted{box-shadow:0 0 0 3px var(--wash);border-color:var(--plum)}
 .deprescribing-card{display:grid;gap:16px}
 .deprescribing-card h2{font:400 32px/1.1 var(--title);color:var(--dark)}
 .deprescribing-card h3{font-size:16px;margin-bottom:8px}
