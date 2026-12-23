@@ -1,0 +1,50 @@
+.entrega3-mode{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.entrega3-mode button{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--muted);font:700 13px/1.3 var(--sans);text-align:left}
+.entrega3-mode button.is-active{background:var(--dark);border-color:var(--dark);color:#fff}
+.interaction-layout{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.interaction-form,.interaction-results .panel,.interaction-finding,.deprescribing-card{padding:18px}
+.interaction-form{display:grid;gap:12px}
+#interaction-search,.interaction-suggestion,.interaction-chip button,.deprescribing-guides button{min-height:44px}
+.interaction-suggestions{display:grid;gap:8px}
+.interaction-suggestion{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;text-align:left}
+.interaction-suggestion span{color:var(--muted);font-size:12px}
+.interaction-chips{display:flex;flex-wrap:wrap;gap:8px}
+.interaction-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 6px 4px 12px;border:1px solid #d7bdcf;border-radius:999px;background:var(--wash);color:var(--dark);font-weight:700;font-size:13px}
+.interaction-chip button{width:36px;border:0;border-radius:50%;background:transparent;color:var(--dark);font-size:18px}
+.interaction-results{display:grid;gap:12px;min-width:0}
+.interaction-acb-value{font:400 42px/1 var(--title);color:var(--dark);margin:6px 0 8px}
+.interaction-acb.is-alert{background:#fff2dc;border-color:#ead5ad;color:#633e16}
+.interaction-acb.is-watch{background:var(--gold);border-color:#ead9b8}
+.interaction-group{display:grid;gap:10px}
+.interaction-group h2{font-size:16px}
+.interaction-finding{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.interaction-finding h3{font-size:16px;margin:4px 0 8px}
+.interaction-finding p+p{margin-top:8px}
+.interaction-finding.is-critical{background:#fdecee;border-color:#e3b4ba}
+.interaction-finding.is-moderate{background:#fff6e8;border-color:#ead5ad}
+.interaction-finding.is-cumulative{background:#f4f7f4;border-color:#d5e2d6}
+.interaction-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.interaction-copy-status{margin:0;color:var(--teal);font-size:13px;font-weight:700;min-height:1.2em;width:100%}
+.deprescribing-guides{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.deprescribing-guides button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px}
+.deprescribing-guides button.is-active{background:var(--wash);border-color:#d7bdcf}
+.deprescribing-card{display:grid;gap:16px}
+.deprescribing-card h2{font:400 32px/1.1 var(--title);color:var(--dark)}
+.deprescribing-card h3{font-size:16px;margin-bottom:8px}
+.deprescribing-card ul,.deprescribing-card ol{margin:0;padding-left:20px}
+.deprescribing-card li+li{margin-top:7px}
+.deprescribing-table-wrap{overflow-x:auto}
+.deprescribing-table{width:100%;border-collapse:collapse;font-size:13px}
+.deprescribing-table th,.deprescribing-table td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+.deprescribing-table th{background:#fcf8f5}
+.deprescribing-simulator{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fcf9f5}
+.deprescribing-steps{list-style:none;padding:0;display:grid;gap:10px;margin:12px 0 0}
+.deprescribing-steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.deprescribing-warning{margin-top:12px;padding:10px 12px;border-left:3px solid #b87429;background:#faf2e5;color:#493526;font-size:13px}
+@media(max-width:980px){.interaction-layout{grid-template-columns:1fr}}
+@media(max-width:710px){
+  .entrega3-mode,.deprescribing-guides{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .entrega3-mode button,.deprescribing-guides button{flex:none}
+  .interaction-form,.interaction-results .panel,.interaction-finding,.deprescribing-card{padding:14px}
+  .button,.entrega3-mode button,.interaction-suggestion,.deprescribing-guides button{min-height:44px}
+}

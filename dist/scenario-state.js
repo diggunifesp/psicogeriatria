@@ -309,6 +309,7 @@ function drugQuickActionsHTML(id) {
   if(associationContextsForDrug(id).length) {
     actions.push(`<button type="button" class="button outline" data-assoc-drug="${escapeScenarioHTML(id)}">Abrir em Associações</button>`);
   }
+  actions.push(`<button type="button" class="button outline" data-check-interactions="${escapeScenarioHTML(id)}">Checar interações com este fármaco</button>`);
   return actions.length?`<div class="drug-quick-actions" aria-label="Atalhos da ficha"><p class="eyebrow">ATALHOS</p><div class="action-links">${actions.join('')}</div></div>`:'';
 }
 

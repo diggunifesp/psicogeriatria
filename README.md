@@ -2,7 +2,7 @@
 
 Código-fonte do site [psicogeri.com.br](https://psicogeri.com.br), mantido por Matheus Barros.
 
-A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, associações e a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q.
+A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, associações, a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q, o verificador de interações com 2–3+ fármacos e os guias de desprescrição gradual em idosos.
 
 ## Executar localmente
 
@@ -24,7 +24,7 @@ Com Node.js 20 ou superior:
 node --test
 ```
 
-O conjunto atual contém 69 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2 e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+O conjunto atual contém testes de cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2, o verificador de interações, os guias de desprescrição da Entrega 3 e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
 
 ## Estrutura
 
@@ -36,6 +36,7 @@ O conjunto atual contém 69 testes. Eles verificam cenários, exclusões de segu
 | `dist/app.js` | Interface, catálogo e navegação |
 | `dist/scenario-state.js` | Estado compartilhável, resumo clínico e contexto entre abas |
 | `dist/scales-data.js`, `dist/scales.js` e `dist/scales.css` | Calculadora ACB e escalas GDS-15, PHQ-9, CAM e NPI-Q |
+| `dist/interactions-data.js`, `dist/interactions.js`, `dist/deprescribing-data.js`, `dist/deprescribing.js` e `dist/entrega3.css` | Verificador de interações e guias de desprescrição gradual |
 | `dist/manifest.webmanifest`, `dist/sw.js` e ícones PNG | Instalação e uso offline |
 | `dist/clinical*.js` | Cenários e regras de segurança |
 | `dist/clinical-profiles-data.js` | Conteúdo das 30 fichas ampliadas do Mark II |
