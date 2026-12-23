@@ -5,7 +5,10 @@ const riskRules = {
     ['avoid','clomipramine clozapine methylphenidate','Alto risco convulsivo exige avaliação específica antes desta opção.'],
   ],
   eating:[['contra','bupropion','Contraindicado se houver história de anorexia ou bulimia.']],
-  kidney:[['avoid','duloxetine lithium','Com TFGe <30, evitar a duloxetina ou encaminhar o manejo do lítio para avaliação especializada.']],
+  kidney:[
+    ['avoid','duloxetine','Com TFGe <30, evitar a duloxetina.'],
+    ['avoid','lithium','Com TFGe <30, o manejo do lítio exige avaliação especializada para indicar e monitorar.'],
+  ],
   liver:[
     ['contra','duloxetine valproate agomelatine','Hepatopatia importante pode contraindicar conforme bula e gravidade.'],
     ['avoid','sertraline lemborexant esketamine ketamine carbamazepine tranylcypromine diazepam flurazepam','Hepatopatia importante exige revisão da indicação e da exposição antes de discutir a opção.'],

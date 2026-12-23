@@ -79,5 +79,5 @@
 .clinical-reference-exclusions summary{font-weight:600;color:var(--plum)}
 .clinical-reference-exclusions ul{padding-left:20px}
 .clinical-reference-exclusions li+li{margin-top:12px}
-@media(max-width:800px){.clinical-dose-grid,.clinical-profile-summary,.clinical-followup-grid{grid-template-columns:1fr}.clinical-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.clinical-dose-control{top:114px}.clinical-tabs button{font-size:14px;padding:6px}.clinical-reference-card .drug-head{flex-wrap:wrap}}
+@media(max-width:800px){.clinical-dose-grid,.clinical-profile-summary,.clinical-followup-grid{grid-template-columns:1fr}.clinical-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.clinical-dose-control{top:108px}.clinical-tabs button{font-size:14px;padding:6px;min-height:44px}.clinical-reference-card .drug-head{flex-wrap:wrap}}
 @media(max-width:520px){#drug-dialog:has(.clinical-tabs){width:calc(100% - 12px)}.clinical-threshold-axis,.clinical-threshold-row{grid-template-columns:1fr;gap:7px}.clinical-threshold-label small{display:inline-block;margin-left:7px}.clinical-threshold-state{font-size:12px}.clinical-dose-control label{font-size:14px}.clinical-dose-control output{font-size:20px}.clinical-chart{padding:12px}.clinical-context{padding:11px}.clinical-reference-card{padding:16px}}

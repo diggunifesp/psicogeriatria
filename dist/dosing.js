@@ -15,7 +15,7 @@ Object.assign(sources, {
   doseAquarela:['Aché · Bula Aquarela suspensão','https://www.ache.com.br/produto/biosintetica-sob-prescricao/aquarela-suspensao-oral/'],
   doseEsc:['Eurofarma · Bula Esc solução oral','https://eurofarma.com.br/produtos/bulas/view/patient/pt/bula-esc-solucao-oral.html'],
   doseRitalina:['Novartis · Bula Ritalina 10 mg','https://portal.novartis.com.br/medicamentos/wp-content/uploads/2021/10/Bula-RITALINA-Comprimido-Paciente.pdf'],
-  doseAmitriptyline:['NHS · Amitriptilina na dor neuropática','https://www.selondonics.org/wp-content/uploads/dlm_uploads/2022/11/Neuropathic-Pain-Adults-guidance-FINAL-June-2022-.pdf'],
+  doseAmitriptyline:['NICE CG173 · Dor neuropática em adultos','https://www.nice.org.uk/guidance/cg173/chapter/Recommendations'],
   doseNortriptyline:['University of Iowa · Dor persistente em idosos','https://geriatricpain.org/sites/geriatricpain.org/files/2021-03/persistent_pain_guideline_2015_electronic.pdf'],
   doseBuspirone:['Bula profissional · Ansitec','https://www.farmaciaipam.com.br/_uploads/ProdutoDownload/produto_439.pdf'],
   doseLurasidone:['FDA · Bula Latuda','https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/200603s041lbl.pdf'],

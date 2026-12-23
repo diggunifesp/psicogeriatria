@@ -150,7 +150,8 @@ function transitionPlan(input) {
   if (flags.has('sodium') && (isAntidepressant(to)||sodiumConcern.includes(to))) plan.notes.push('Hiponatremia prévia ou risco atual pede revisão da causa e sódio basal conforme contexto. Se SIADH foi atribuída ao fármaco atual, confirme a segurança de outro da mesma classe.');
   if (flags.has('falls') && isSedating(to)) plan.notes.push('O destino pode agravar quedas ou ortostase. Reavalie a escolha e evite sobrepor sedativos sem plano de vigilância.');
   if (flags.has('qt') && qtConcern.includes(to)) plan.notes.push('QT prolongado ou risco conhecido exige revisar o ECG, eletrólitos e a plausibilidade do destino antes de iniciar.');
-  if (flags.has('renal') && ['duloxetine','lithium'].includes(to)) plan.notes.push('Com TFGe < 30, reveja a escolha. Duloxetina costuma ser evitada e lítio requer avaliação especializada para indicar e monitorar.');
+  if (flags.has('renal') && to==='duloxetine') plan.notes.push('Com TFGe < 30, a duloxetina costuma ser evitada. Reveja a escolha antes de iniciar.');
+  if (flags.has('renal') && to==='lithium') plan.notes.push('Com TFGe < 30, o lítio requer avaliação especializada para indicar e monitorar.');
   if (reason==='adverse') plan.notes.push('Revise se o efeito adverso pode reaparecer com o destino. Se houver toxicidade grave, mude para o fluxo de avaliação urgente.');
   return plan;
 }
