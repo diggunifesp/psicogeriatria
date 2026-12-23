@@ -106,7 +106,7 @@ function renderAcbTool() {
       <section class="panel scale-selected">
         <h3>Selecionados</h3>
         ${chosen?`<ul>${chosen}</ul>`:'<p class="hint">Nenhum medicamento selecionado.</p>'}
-        ${result.alert?'<p class="scale-alert">Carga ≥ 3: revisar prescrição, considerar substituição ou desprescrição e abrir a ficha ou a aba Trocas quando o fármaco estiver no catálogo.</p><p><button type="button" class="button outline" data-open-deprescribing="anticholinergic">Ver guia de desprescrição</button></p>':''}
+        ${result.alert?'<p class="scale-alert">Carga ≥ 3: revisar prescrição, considerar substituição ou desprescrição e abrir a ficha ou a aba Desprescrição quando o fármaco estiver no catálogo.</p><p><button type="button" class="button outline" data-open-deprescribing="anticholinergic">Ver guia de desprescrição</button></p>':''}
       </section>
       ${scaleActionsHTML(preset)}
       <p class="hint">Fonte: Anticholinergic Cognitive Burden Scale (Boustani et al. / Campbell et al.; Aging Brain Care, 2012). Escore ≥ 3 é considerado clinicamente relevante.</p>

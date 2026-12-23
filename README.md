@@ -2,7 +2,7 @@
 
 Código-fonte do site [psicogeri.com.br](https://psicogeri.com.br), mantido por Matheus Barros.
 
-A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, associações, a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q, o verificador de interações com 2–3+ fármacos e os guias de desprescrição gradual em idosos.
+A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, desprescrição, associações, interações, a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q, o verificador de interações com 2–3+ fármacos e os guias de desprescrição gradual em idosos.
 
 ## Executar localmente
 
@@ -36,7 +36,7 @@ O conjunto atual contém testes de cenários, exclusões de segurança, associa�
 | `dist/app.js` | Interface, catálogo e navegação |
 | `dist/scenario-state.js` | Estado compartilhável, resumo clínico e contexto entre abas |
 | `dist/scales-data.js`, `dist/scales.js` e `dist/scales.css` | Calculadora ACB e escalas GDS-15, PHQ-9, CAM e NPI-Q |
-| `dist/interactions-data.js`, `dist/interactions.js`, `dist/deprescribing-data.js`, `dist/deprescribing.js` e `dist/entrega3.css` | Verificador de interações e guias de desprescrição gradual |
+| `dist/interactions-data.js`, `dist/interactions.js`, `dist/deprescribing-data.js`, `dist/deprescribing.js` e `dist/entrega3.css` | Aba Interações com verificador de 2–3+ fármacos e aba Desprescrição com guias de redução gradual |
 | `dist/manifest.webmanifest`, `dist/sw.js` e ícones PNG | Instalação e uso offline |
 | `dist/clinical*.js` | Cenários e regras de segurança |
 | `dist/clinical-profiles-data.js` | Conteúdo das 30 fichas ampliadas do Mark II |

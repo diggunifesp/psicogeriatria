@@ -223,7 +223,6 @@ document.addEventListener('click',(event)=>{
     const id=btn.dataset.switchDrug;
     setSwitchMode(switchGuideModeForDrug(id),id);
     $('drug-dialog').close();
-    if(typeof setTrocasMode==='function') setTrocasMode('switches');
     window.location.hash='trocas';
   }
   if(btn.dataset.assocDrug) {
@@ -252,7 +251,6 @@ document.addEventListener('click',(event)=>{
     $('combo-base').classList.add('is-preselected');
     renderCombination();
     $('drug-dialog').close();
-    if(typeof setAssociationMode==='function') setAssociationMode('combinations');
     window.location.hash='associacoes';
     $('combo-base').focus();
   }

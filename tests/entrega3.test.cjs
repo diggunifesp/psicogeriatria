@@ -19,11 +19,11 @@ const api=vm.runInContext(`({
 const idsOf=(result)=>Array.from(result.findings,item=>item.id);
 const finding=(result,id)=>result.findings.find(item=>item.id===id);
 
-test('Entrega 3 assets, mode switches, service worker v3 and unchanged top navigation',()=>{
-  assert.match(html,/Verificador de interações \(2–3\+ fármacos\)/);
-  assert.match(html,/Combinações clínicas/);
-  assert.match(html,/Trocas entre fármacos/);
-  assert.match(html,/Desprescrição gradual/);
+test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and service worker v6',()=>{
+  assert.match(html,/data-tab="interacoes"/);
+  assert.match(html,/data-tab="desprescricao"/);
+  assert.match(html,/id="interacoes"/);
+  assert.match(html,/id="desprescricao"/);
   assert.match(html,/id="interaction-panel"/);
   assert.match(html,/id="deprescribing-panel"/);
   assert.match(html,/interactions-data\.js/);
@@ -31,12 +31,12 @@ test('Entrega 3 assets, mode switches, service worker v3 and unchanged top navig
   assert.match(html,/interactions\.js/);
   assert.match(html,/deprescribing\.js/);
   assert.match(html,/entrega3\.css/);
-  assert.doesNotMatch(html,/data-tab="interacoes"/);
-  assert.doesNotMatch(html,/data-tab="desprescricao"/);
+  assert.doesNotMatch(html,/data-trocas-mode=/);
+  assert.doesNotMatch(html,/data-assoc-page-mode=/);
   assert.equal(existsSync(path.join(dist,'interactions-data.js')),true);
   assert.equal(existsSync(path.join(dist,'deprescribing-data.js')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v5/);
+  assert.match(sw,/psicogeri-v6/);
   assert.match(sw,/\.\/interactions-data\.js/);
   assert.match(sw,/\.\/deprescribing-data\.js/);
   assert.match(sw,/\.\/interactions\.js/);
@@ -46,8 +46,11 @@ test('Entrega 3 assets, mode switches, service worker v3 and unchanged top navig
   assert.match(ui,/Copiar resumo das interações/);
   assert.match(ui,/Copiar plano de desprescrição/);
   assert.match(ui,/Resumo copiado!/);
+  assert.match(ui,/location\.hash='interacoes'/);
+  assert.match(ui,/location\.hash='desprescricao'/);
   assert.match(readFileSync(path.join(dist,'scenario-state.js'),'utf8'),/Checar interações com este fármaco/);
   assert.match(readFileSync(path.join(dist,'scales.js'),'utf8'),/Ver guia de desprescrição/);
+  assert.match(readFileSync(path.join(dist,'scales.js'),'utf8'),/data-open-deprescribing="anticholinergic"/);
   assert.match(readFileSync(path.join(dist,'entrega3.css'),'utf8'),/min-height:44px/);
 });
 

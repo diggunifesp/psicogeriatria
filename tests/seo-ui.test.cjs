@@ -32,8 +32,13 @@ test('header brand is PsicoGeriatria and the cenário hero uses the short clinic
 });
 
 test('tab labels match page headings and the footer names the responsible physician',()=>{
+  assert.match(html,/data-tab="cenario">Cenário</);
   assert.match(html,/<h1>Trocas<span>/);
+  assert.match(html,/<h1>Desprescrição<span>/);
   assert.match(html,/<h1>Associações<span>/);
+  assert.match(html,/<h1>Interações<span>/);
+  assert.doesNotMatch(html,/Uso profissional · apoio à decisão/);
+  assert.match(html,/Ferramenta destinada a médicos, como apoio à decisão/);
   assert.match(html,/Dr\. Matheus de Oliveira Barros/);
   assert.match(html,/CRM-SP 209\.408/);
   assert.match(html,/RQE Clínica Médica 144901/);
