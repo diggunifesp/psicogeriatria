@@ -204,7 +204,7 @@ $('combo-form').addEventListener('submit',(event)=>{
 });
 
 document.addEventListener('click',(event)=>{
-  const btn=event.target.closest('[data-add-drug],[data-remove-drug],[data-import-case],[data-switch-drug],[data-switch-mode],[data-switch-operation]');
+  const btn=event.target.closest('[data-add-drug],[data-remove-drug],[data-import-case],[data-switch-drug],[data-assoc-drug],[data-switch-mode],[data-switch-operation]');
   if(!btn) return;
   if(btn.dataset.switchMode && btn.dataset.switchMode!==$('switch-mode').value) setSwitchMode(btn.dataset.switchMode);
   if(btn.dataset.switchOperation && btn.dataset.switchOperation!==$('switch-operation').value) setSwitchMode('antidepressant','',btn.dataset.switchOperation);
@@ -224,6 +224,35 @@ document.addEventListener('click',(event)=>{
     setSwitchMode(switchGuideModeForDrug(id),id);
     $('drug-dialog').close();
     window.location.hash='trocas';
+  }
+  if(btn.dataset.assocDrug) {
+    const id=btn.dataset.assocDrug;
+    const context=preferredAssociationContext(id,typeof hasActiveScenario==='function'&&hasActiveScenario(state)?state:null);
+    const form=$('combo-form');
+    form.reset();
+    $('combo-base').value='';
+    $('combo-current').replaceChildren();
+    addRegimenDrug('combo');
+    $('combo-other-medications').open=false;
+    if(context) form.elements.namedItem('context').value=context;
+    refreshAssociationContext();
+    if(associationBaseIds(context).includes(id)) form.elements.namedItem('base').value=id;
+    if(typeof hasActiveScenario==='function'&&hasActiveScenario(state)) {
+      form.elements.namedItem('cog').value=state.cognition||'';
+      form.elements.namedItem('urgent').checked=state.safety.has('crisis');
+      for(const input of form.querySelectorAll('[name="vulnerability"],[name="residual"]')) {
+        input.checked=(input.name==='vulnerability'?state.risks:state.targets).has(input.value);
+      }
+      const bipolar=form.querySelector('[name="vulnerability"][value="bipolar"]');
+      if(bipolar) bipolar.checked=state.safety.has('bipolar');
+      $('combo-patient-characteristics').open=state.risks.size>0||state.safety.has('bipolar');
+      $('combo-form').querySelector('[name="opioids"]').checked=state.risks.has('opioids');
+    }
+    $('combo-base').classList.add('is-preselected');
+    renderCombination();
+    $('drug-dialog').close();
+    window.location.hash='associacoes';
+    $('combo-base').focus();
   }
 });
 setSwitchMode('antidepressant');

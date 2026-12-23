@@ -1,8 +1,10 @@
 const $ = (id) => document.getElementById(id);
 const money = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
-const emptyScenario = () => ({condition:'',cognition:'',subtype:'',targets:new Set(),behaviors:new Set(),risks:new Set(),safety:new Set(),sus:false,cognitiveReview:'',antiAmyloid:{}});
+const emptyScenario = () => emptyScenarioState();
 let state = emptyScenario();
 let compared = null;
+let openDrugId = '';
+let urlReady = false;
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
@@ -182,18 +184,79 @@ function loadExampleScenario(kind) {
   updateJumpResults(true);
 }
 
+function currentTab() {
+  const id=window.location.hash.slice(1);
+  return SCENARIO_TABS.includes(id)?id:'cenario';
+}
+
+function syncScenarioUrl() {
+  if(!urlReady) return;
+  const tab=currentTab();
+  const drug=drugDialog.open && tab==='medicamentos' ? openDrugId : '';
+  const next=scenarioShareUrl({origin:'',pathname:location.pathname,state,drug,tab:location.hash?tab:''});
+  const current=`${location.pathname}${location.search}${location.hash}`;
+  if(next!==current) history.replaceState(null,'',next||location.pathname);
+}
+
+function applyScenarioFromUrl() {
+  const parsed=parseScenarioSearch(location.search);
+  if(!hasActiveScenario(parsed.state) && !parsed.drug) return parsed;
+  state=parsed.state;
+  compared=null;
+  const hasSelection=hasActiveScenario(state);
+  $('case-status').textContent=hasSelection?'Cenário carregado':'Sem seleção';
+  return parsed;
+}
+
+async function copyText(value) {
+  if(navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(value);
+    return;
+  }
+  const field=document.createElement('textarea');
+  field.value=value;
+  field.setAttribute('readonly','');
+  field.style.position='fixed';
+  field.style.left='-9999px';
+  document.body.append(field);
+  field.select();
+  document.execCommand('copy');
+  field.remove();
+}
+
+function flashResultsBar(message) {
+  const status=$('results-bar-status');
+  const link=$('copy-scenario-link');
+  const summary=$('copy-scenario-summary');
+  if(status) status.textContent=message.startsWith('Não foi')?message:'';
+  if(link) link.textContent=message==='Link copiado!'?'Link copiado!':'Copiar link';
+  if(summary) summary.textContent=message==='Resumo copiado!'?'Resumo copiado!':'Copiar resumo';
+  window.clearTimeout(flashResultsBar.timer);
+  flashResultsBar.timer=window.setTimeout(()=>{
+    if(status) status.textContent='';
+    if(link) link.textContent='Copiar link';
+    if(summary) summary.textContent='Copiar resumo';
+  },2200);
+}
+
+function withResultsChrome(html) {
+  return `${hasActiveScenario(state)?resultsBarHTML():''}${html}`;
+}
+
 function renderResults() {
   if(state.condition==='reference'&&!state.safety.has('crisis')) {
     compared=null;
-    $('results').innerHTML=renderClinicalReferenceResults(state);
+    $('results').innerHTML=withResultsChrome(renderClinicalReferenceResults(state));
     updateJumpResults(true);
+    syncScenarioUrl();
     return;
   }
   const plan=clinicalPlan(state);
   if(plan.title==='Preencha o cenário') {
     compared=null;
-    $('results').innerHTML=renderEmptyGuide(plan);
+    $('results').innerHTML=withResultsChrome(renderEmptyGuide(plan));
     updateJumpResults(false);
+    syncScenarioUrl();
     return;
   }
   const combinations=plan.combinations??[];
@@ -216,8 +279,9 @@ function renderResults() {
       '<div class="action-links case-actions"><a class="button outline" href="#trocas" data-import-case="switch">Planejar troca</a><a class="button outline" href="#associacoes" data-import-case="combo">Avaliar associação</a></div>' : '';
   const optionsLayout=graphIds.length ? `<div class="result-grid">${options}${renderRadar(current,plan)}</div>` : options;
   const antiAmyloid = plan.antiAmyloid ? renderAntiAmyloid(plan.antiAmyloid) : '';
-  $('results').innerHTML=`<section class="context ${plan.kind}" aria-label="Contexto da decisão"><span class="context-icon" aria-hidden="true">${plan.kind==='info'?'i':'!'}</span><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`;
+  $('results').innerHTML=withResultsChrome(`<section class="context ${plan.kind}" aria-label="Contexto da decisão"><span class="context-icon" aria-hidden="true">${plan.kind==='info'?'i':'!'}</span><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`);
   updateJumpResults(scenarioIsComplete());
+  syncScenarioUrl();
 }
 
 $('case-form').addEventListener('change',(event)=>{
@@ -289,6 +353,15 @@ $('results').addEventListener('click',(event)=>{
     loadExampleScenario(example.dataset.example);
     return;
   }
+  if(event.target.id==='copy-scenario-link') {
+    const tab=currentTab();
+    copyText(scenarioShareUrl({origin:location.origin,pathname:location.pathname,state,tab})).then(()=>flashResultsBar('Link copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o link.'));
+    return;
+  }
+  if(event.target.id==='copy-scenario-summary') {
+    copyText(buildClinicalSummary(state)).then(()=>flashResultsBar('Resumo copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o resumo.'));
+    return;
+  }
   if(event.target.id!=='bpsd-example') return;
   loadExampleScenario('bpsd');
   $('results').querySelector('.drug-name')?.focus({preventScroll:true});
@@ -336,14 +409,26 @@ drugDialog.addEventListener('pointerdown', (event) => {
   backdropPressed = event.isPrimary && event.button === 0 && isBackdropEvent(event);
 });
 drugDialog.addEventListener('pointercancel', () => { backdropPressed = false; });
-drugDialog.addEventListener('close', () => { backdropPressed = false; });
+drugDialog.addEventListener('close', () => {
+  backdropPressed = false;
+  openDrugId='';
+  syncScenarioUrl();
+});
 drugDialog.addEventListener('click', (event) => {
   if (backdropPressed && isBackdropEvent(event)) drugDialog.close();
   backdropPressed = false;
 });
 
+function activeDrugScenario(explicit=null) {
+  if(explicit) return explicit;
+  return hasActiveScenario(state)?state:null;
+}
+
 function openDrug(id,{tab='profile',scenario=null}={}) {
-  drugDialogScenario=scenario;
+  if(!drugs[id]) return;
+  const context=activeDrugScenario(scenario);
+  drugDialogScenario=context;
+  openDrugId=id;
   const d=drugs[id], p=pricing[id];
   const className={ISRS:'Inibidor seletivo da recaptação de serotonina (ISRS)',IRSN:'Inibidor da recaptação de serotonina e noradrenalina (IRSN)'}[d.group]??d.group;
   const estimate=p?retailPriceReference(p):null;
@@ -360,9 +445,6 @@ function openDrug(id,{tab='profile',scenario=null}={}) {
   const radar = d.profile&&!clinicalProfiles[id] ? renderIndividualRadar(id) : '';
   const access = d.access ?? d.sus?.[1] ?? 'Acesso não identificado na RENAME e na REMUME de São Paulo consultadas. Verifique a lista local.';
   const accessTitle = d.access ? 'Acesso no Brasil' : 'Acesso no SUS';
-  const guideMode = switchGuideModeForDrug(id);
-  const switchActionLabel = guideMode==='mood'?'Planejar combinação a partir deste medicamento':'Planejar troca a partir deste medicamento';
-  const switchAction = guideMode ? `<div class="action-links"><button type="button" class="button outline" data-switch-drug="${id}">${switchActionLabel}</button></div>` : '';
   $('dialog-title').textContent = d.name;
   $('dialog-drug-class').textContent = className;
   const originalContent=`${radar}
@@ -370,21 +452,37 @@ function openDrug(id,{tab='profile',scenario=null}={}) {
     <h3>Apresentações no Brasil</h3><p>${presentationSummary(id)}</p>${presentationNotes[id]&&drugPresentations(id).length?`<p class="hint">${presentationNotes[id]}</p>`:''}
     <h3>Usos em discussão</h3><p>${d.uses}</p>${d.extra?`<h3>Efeitos que podem pesar na escolha</h3><p>${d.extra}</p>`:''}<h3>Eventos adversos</h3><p>${d.adverse}</p>
     ${restrictionBlock}<h3>Monitorização clínica e laboratorial</h3><ul class="monitor-list">${monitoringPlan(id).map(([label,text])=>`<li><strong>${label}.</strong> ${text}</li>`).join('')}</ul>
-    ${treatmentGuide}<h3>${accessTitle}</h3><p>${access}</p>${switchAction}
+    ${treatmentGuide}<h3>${accessTitle}</h3><p>${access}</p>
     ${price}`;
-  drugDialogContent.innerHTML=clinicalProfileDialog(id,originalContent,scenario);
+  drugDialogContent.innerHTML=`${patientContextBannerHTML(id,context)}${drugQuickActionsHTML(id)}${clinicalProfileDialog(id,originalContent,context)}`;
   activateClinicalProfileTab(tab);
-  drugDialog.showModal();
+  if(!drugDialog.open) drugDialog.showModal();
   drugDialogContent.scrollTop = 0;
+  syncScenarioUrl();
 }
 document.addEventListener('click',(event)=>{
+  if(event.target.closest('[data-return-cenario]')) {
+    drugDialog.close();
+    location.hash='cenario';
+    return;
+  }
+  if(event.target.closest('[data-clear-context]')) {
+    state=emptyScenario();
+    compared=null;
+    $('case-status').textContent='Sem seleção';
+    $('reset').textContent='Limpar cenário';
+    renderForm();
+    renderResults();
+    if(openDrugId) openDrug(openDrugId,{scenario:null});
+    return;
+  }
   const button=event.target.closest('[data-drug]');
   if(button){
-    openDrug(button.dataset.drug,{tab:button.dataset.drugTab||'profile',scenario:button.closest('#results')?state:null});
+    openDrug(button.dataset.drug,{tab:button.dataset.drugTab||'profile',scenario:button.closest('#results')||hasActiveScenario(state)?state:null});
     return;
   }
   const card=event.target.closest('[data-drug-card]');
-  if(card&&!event.target.closest('label,input,a,button')&&document.getSelection()?.isCollapsed!==false) openDrug(card.dataset.drugCard,{scenario:card.closest('#results')?state:null});
+  if(card&&!event.target.closest('label,input,a,button')&&document.getSelection()?.isCollapsed!==false) openDrug(card.dataset.drugCard,{scenario:card.closest('#results')||hasActiveScenario(state)?state:null});
 });
 
 function drugEvidenceRefs(id) {
@@ -439,8 +537,7 @@ function updateNavigationIndicator(animate=true) {
 }
 
 function route() {
-  const id=window.location.hash.slice(1);
-  const tab=['cenario','medicamentos','trocas','associacoes','evidencias'].includes(id)?id:'cenario';
+  const tab=currentTab();
   document.querySelectorAll('.view').forEach(view=>view.hidden=view.id!==tab);
   document.querySelectorAll('[data-tab]').forEach(a=>{
     if (a.dataset.tab===tab) a.setAttribute('aria-current','page');
@@ -448,6 +545,8 @@ function route() {
   });
   updateNavigationIndicator();
   window.scrollTo(0,0);
+  if(tab!=='medicamentos' && drugDialog.open) drugDialog.close();
+  syncScenarioUrl();
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>updateNavigationIndicator(false));
@@ -455,8 +554,20 @@ if(window.ResizeObserver) new ResizeObserver(()=>updateNavigationIndicator(false
 document.fonts?.ready.then(()=>updateNavigationIndicator(false));
 initRadarInteractions(document);
 initClinicalProfiles();
+const restored=applyScenarioFromUrl();
 renderForm();
 renderResults();
 renderCatalog();
 renderEvidence();
 route();
+urlReady=true;
+syncScenarioUrl();
+if(restored.drug && (currentTab()==='medicamentos' || location.search.includes('medicamento='))) {
+  if(currentTab()!=='medicamentos') location.hash='medicamentos';
+  openDrug(restored.drug,{scenario:hasActiveScenario(state)?state:null});
+}
+if('serviceWorker' in navigator) {
+  const registerWorker=()=>navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if(document.readyState==='complete') registerWorker();
+  else window.addEventListener('load',registerWorker);
+}

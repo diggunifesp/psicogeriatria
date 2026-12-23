@@ -24,7 +24,7 @@ Com Node.js 20 ou superior:
 node --test
 ```
 
-O conjunto atual contém 57 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+O conjunto atual contém 62 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
 
 ## Estrutura
 
@@ -34,6 +34,8 @@ O conjunto atual contém 57 testes. Eles verificam cenários, exclusões de segu
 | `dist/fonts/` e `dist/fonts.css` | Fontes locais Instrument Serif e DM Sans |
 | `dist/robots.txt`, `dist/sitemap.xml` e `dist/og-image.png` | Indexação e prévia de compartilhamento |
 | `dist/app.js` | Interface, catálogo e navegação |
+| `dist/scenario-state.js` | Estado compartilhável, resumo clínico e contexto entre abas |
+| `dist/manifest.webmanifest`, `dist/sw.js` e ícones PNG | Instalação e uso offline |
 | `dist/clinical*.js` | Cenários e regras de segurança |
 | `dist/clinical-profiles-data.js` | Conteúdo das 30 fichas ampliadas do Mark II |
 | `dist/clinical-profiles.js` e `.css` | Interface dos perfis e aplicações adicionais |

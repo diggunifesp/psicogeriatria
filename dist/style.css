@@ -243,6 +243,24 @@ dialog p{font-size:13px;color:var(--muted);margin-top:4px}
 @media(max-width:350px){
   .edition{padding-inline:7px;font-size:10px}
 }
+.results-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.results-bar-status{margin:0;color:var(--teal);font-size:13px;font-weight:700;min-height:1.2em}
+.patient-context-banner{padding:13px 15px;border:1px solid #e7d7e3;border-left:3px solid var(--plum);border-radius:10px;background:var(--wash);margin:0 0 12px}
+.patient-context-banner .eyebrow{margin-bottom:8px}
+.patient-context-list{display:grid;gap:6px;margin:0 0 10px}
+.patient-context-list>div{display:grid;grid-template-columns:minmax(110px,34%) minmax(0,1fr);gap:8px}
+.patient-context-list dt{font-size:12px;font-weight:700;color:var(--muted)}
+.patient-context-list dd{margin:0;font-size:13px;color:var(--dark)}
+.patient-context-actions{margin-top:0}
+.patient-context-alerts{margin-top:12px;padding:10px 12px;border-radius:8px;background:#fff2dc;border:1px solid #ead5ad;color:#633e16}
+.patient-context-alerts strong{display:block;font-size:13px;margin-bottom:6px}
+.patient-context-alerts ul{margin:0;padding-left:18px}
+.patient-context-alerts li+li{margin-top:5px}
+.drug-quick-actions{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#faf7f2}
+.drug-quick-actions .eyebrow{margin-bottom:4px}
+.drug-quick-actions .action-links{margin-top:6px}
+#combo-base.is-preselected{border-color:var(--plum);box-shadow:0 0 0 3px var(--wash)}
+.print-only{display:none}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.nav-indicator.is-ready{transition:none}}
 .chart-table,.exclusions{font-size:11px;color:var(--muted);margin-top:9px}
 .chart-table summary,.exclusions summary{color:var(--plum);font-weight:700}
@@ -499,4 +517,20 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
   .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .brand{gap:0}
   nav a{font-size:13px}
+}
+@media print{
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111!important}
+  .site-header,nav,.edition,.case-panel,#reset,.jump-results,.results-bar,.catalog-controls,.catalog-applications,.catalog-count,#catalog,.workflow,.page-title p,.example-row,.compare-check,.radar-panel,.case-actions,.site-footer,.print-hide{display:none!important}
+  .page,.header-inner{width:100%!important;margin:0!important}
+  .page-title{padding:0 0 12px}
+  .page-title h1{font-size:28px;margin:0}
+  .workspace,.result-grid{display:block!important}
+  .view[hidden]{display:none!important}
+  #cenario.view:not([hidden]){display:block!important}
+  .results{display:block}
+  .panel,.context,.drug-row,.combination-option,.clinical-reference-card{break-inside:avoid;box-shadow:none!important;background:#fff!important;border-color:#ccc!important}
+  .drug-name,a{color:#111!important;text-decoration:none}
+  dialog{display:none!important}
+  .print-only{display:block!important;margin:0 0 12px;font-size:12px;color:#333}
 }
