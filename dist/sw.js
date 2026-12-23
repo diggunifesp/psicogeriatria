@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'psicogeri-v6';
+const CACHE_VERSION = 'psicogeri-v7';
 const PRECACHE = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const PRECACHE = [
   './clinical-profiles.css',
   './scales.css',
   './entrega3.css',
+  './clinical-upgrade.css',
   './fonts.css',
   './fonts/dm-sans-latin.woff2',
   './fonts/dm-sans-latin-ext.woff2',
@@ -39,10 +40,14 @@ const PRECACHE = [
   './scales-data.js',
   './interactions-data.js',
   './deprescribing-data.js',
+  './dysphagia.js',
+  './practical-monitoring.js',
+  './acute-alerts-data.js',
   './app.js',
   './scales.js',
   './interactions.js',
   './deprescribing.js',
+  './acute-alerts.js',
   './dose-controls.js',
   './workflows.js',
   './favicon-cerebro.png',

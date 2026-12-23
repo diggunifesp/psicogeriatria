@@ -2,7 +2,7 @@
 
 Código-fonte do site [psicogeri.com.br](https://psicogeri.com.br), mantido por Matheus Barros.
 
-A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, desprescrição, associações, interações, a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q, o verificador de interações com 2–3+ fármacos e os guias de desprescrição gradual em idosos.
+A versão Mark II mantém o catálogo de 69 medicamentos e amplia 30 fichas com aplicações clínicas, perfis de dose ou monitorização, seguimento e referências. O site também inclui cenários clínicos, radares qualitativos, acesso ao SUS, cotações de preços, trocas, desprescrição, associações, interações, a aba Escalas com ACB, GDS-15, PHQ-9, CAM e NPI-Q, o verificador de interações com 2–3+ fármacos e os guias de desprescrição gradual em idosos. As fichas descrevem apresentações brasileiras úteis na disfagia, um plano prático de exames e ECG e alertas graves com condutas agudas, sem acrescentar aba à navegação de oito itens.
 
 ## Executar localmente
 
@@ -24,7 +24,7 @@ Com Node.js 20 ou superior:
 node --test
 ```
 
-O conjunto atual contém testes de cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2, o verificador de interações, os guias de desprescrição da Entrega 3 e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+O conjunto atual contém testes de cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2, o verificador de interações, os guias de desprescrição da Entrega 3, a navegação em oito abas, apresentações para disfagia, monitoramento prático, condutas agudas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
 
 ## Estrutura
 
@@ -43,6 +43,7 @@ O conjunto atual contém testes de cenários, exclusões de segurança, associa�
 | `dist/clinical-profiles.js` e `.css` | Interface dos perfis e aplicações adicionais |
 | `dist/radar.js` | Radares qualitativos |
 | `dist/dosing.js`, `presentations.js` e `dose-controls.js` | Doses, apresentações e conversões |
+| `dist/dysphagia.js`, `practical-monitoring.js`, `acute-alerts-data.js`, `acute-alerts.js` e `clinical-upgrade.css` | Disfagia, monitoramento prático e condutas em situações graves |
 | `dist/associations.js`, `transitions.js` e `switch-guide.js` | Associações e transições |
 | `dist/retail-prices.js` | Referências de preços e datas de consulta |
 | `tests/` | Testes automatizados |

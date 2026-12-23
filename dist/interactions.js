@@ -25,12 +25,14 @@ function renderInteractionChips() {
 }
 
 function findingCardHTML(item) {
+  const badge=item.severity==='critical'?'Crítico':item.severity==='moderate'?'Moderado':'Cumulativo';
   return `<article class="interaction-finding is-${item.severity}">
-    <p class="eyebrow">${interactionEscape(item.severityLabel)} · ${item.layer==='pk'?'Par farmacocinético':'Risco farmacodinâmico'}</p>
+    <p class="eyebrow"><span class="severity-badge">${interactionEscape(badge)}</span> ${interactionEscape(item.severityLabel)} · ${item.layer==='pk'?'Par farmacocinético':'Risco farmacodinâmico'}</p>
     <h3>${interactionEscape(item.title)}</h3>
     <p>${interactionEscape(item.detail)}</p>
     ${item.drugNames.length?`<p class="hint">Fármacos: ${interactionEscape(item.drugNames.join(', '))}</p>`:''}
     ${item.monitor?`<p><strong>Conduta:</strong> ${interactionEscape(item.monitor)}</p>`:''}
+    ${item.severity==='critical'?'<p><button type="button" class="button outline" data-open-acute-alerts>Ver condutas em situações graves</button></p>':''}
   </article>`;
 }
 
