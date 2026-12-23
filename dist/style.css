@@ -9,9 +9,9 @@ a{color:var(--plum)}
 [hidden]{display:none!important}
 .site-header{background:rgba(255,252,247,.98);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
 .header-inner{height:74px;width:min(1920px,calc(100% - clamp(48px,5vw,112px)));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{color:var(--ink);display:flex;align-items:center;gap:11px;text-decoration:none;font-size:20px;font-weight:700;letter-spacing:-.6px;line-height:1.13;white-space:nowrap;min-width:213px}
+.brand{color:var(--ink);display:flex;align-items:center;gap:10px;text-decoration:none;font-size:23px;font-weight:700;letter-spacing:-.55px;line-height:1;white-space:nowrap;min-width:0}
+.brand span{display:flex;align-items:center;line-height:1}
 .brand-accent{color:var(--plum)}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.025em;font-weight:600;margin-top:4px}
 .brand-mark{display:block;width:41px;height:41px;flex:none}
 nav{display:flex;gap:30px;align-self:stretch;align-items:stretch;position:relative}
 nav a{display:flex;align-items:center;text-decoration:none;color:var(--muted);font-weight:700;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent;padding:2px 2px 0}
@@ -231,7 +231,7 @@ dialog p{font-size:13px;color:var(--muted);margin-top:4px}
 @media(max-width:710px){
   html{scroll-padding-top:132px}
   .header-inner,.page{width:calc(100% - 24px)}
-  .brand{min-width:0;font-size:17px}
+  .brand{min-width:0;font-size:19px}
   .brand-mark{height:34px;width:34px}
   .header-inner nav{column-gap:14px}
   .page-title{align-items:start;padding:23px 0 20px;flex-wrap:wrap;gap:10px}
@@ -452,7 +452,7 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 @media(max-width:710px){.transition-step dl{grid-template-columns:1fr}.timeline-heading{display:block}.timeline-heading .badge{display:inline-block;margin-top:6px}}
 
 /* First-wave polish: readable type, compact mobile chrome, clearer hierarchy. */
-.brand small,.eyebrow,.count,.drug-class,.drug-brands,.compare-check,.badge,.sources,footer,.chart-table,.exclusions,table,.activation-list span,.preset-row .button,.switch-guide-note,.workflow-result .summary .eyebrow,.combination-alerts,.target-criteria,.step-number,.transition-step dl,.amyloid-option .hint{font-size:12px}
+.eyebrow,.count,.drug-class,.drug-brands,.compare-check,.badge,.sources,footer,.chart-table,.exclusions,table,.activation-list span,.preset-row .button,.switch-guide-note,.workflow-result .summary .eyebrow,.combination-alerts,.target-criteria,.step-number,.transition-step dl,.amyloid-option .hint{font-size:12px}
 .chip{font-size:13px}
 .chip span{display:flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px}
 .chips{gap:8px}
@@ -502,8 +502,7 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 @media(max-width:710px){
   html{scroll-padding-top:112px}
   .header-inner{flex-wrap:nowrap;min-height:52px;padding:6px 0;gap:10px}
-  .brand{flex:none;min-width:auto;font-size:16px}
-  .brand small{display:none}
+  .brand{flex:none;min-width:auto;font-size:18px;gap:8px}
   .header-inner nav{order:0;flex:1 1 auto;min-width:0;overflow-x:auto;background:var(--paper)}
   nav a{font-size:13px;padding:8px 2px}
   .page-title{padding:18px 0 14px}
@@ -514,8 +513,8 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
   body:has(.jump-results:not([hidden])){padding-bottom:64px}
 }
 @media(max-width:420px){
-  .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .brand{gap:0}
+  .brand{font-size:17px;gap:7px}
+  .brand-mark{height:32px;width:32px}
   nav a{font-size:13px}
 }
 @media print{

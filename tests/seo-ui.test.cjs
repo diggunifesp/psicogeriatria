@@ -21,6 +21,16 @@ test('document head includes canonical, Open Graph, Twitter Card and local fonts
   assert.doesNotMatch(css,/@import url\('https:\/\/fonts.googleapis.com/);
 });
 
+test('header brand is PsicoGeriatria and the cenário hero uses the short clinical subtitle',()=>{
+  assert.match(html,/class="brand"[^>]*>[\s\S]*?<span>Psico<span class="brand-accent">Geriatria<\/span><\/span>/);
+  assert.doesNotMatch(html,/class="brand"[\s\S]*?<small>Apoio à decisão clínica<\/small>/);
+  assert.match(html,/<h1>Decisão em Psicogeriatria<span>\.<\/span><\/h1><p>Ferramenta de apoio à decisão clínica<\/p>/);
+  assert.doesNotMatch(html,/Ferramenta para médicos compararem opções/);
+  assert.match(css,/\.brand\{[^}]*align-items:center/);
+  assert.match(css,/\.brand span\{display:flex;align-items:center/);
+  assert.doesNotMatch(css,/\.brand small/);
+});
+
 test('tab labels match page headings and the footer names the responsible physician',()=>{
   assert.match(html,/<h1>Trocas<span>/);
   assert.match(html,/<h1>Associações<span>/);
