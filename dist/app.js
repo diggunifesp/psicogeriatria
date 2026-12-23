@@ -539,25 +539,28 @@ function updateNavigationIndicator(animate=true) {
   indicator.hidden=false;
 }
 
-function updateNavScrollState() {
-  const wrap=$('nav-wrap');
-  const nav=wrap?.querySelector('nav');
-  if(!wrap||!nav) return;
-  const overflow=nav.scrollWidth>nav.clientWidth+2;
-  const atEnd=nav.scrollLeft+nav.clientWidth>=nav.scrollWidth-2;
-  wrap.classList.toggle('is-scrollable',overflow);
-  wrap.classList.toggle('is-end',!overflow||atEnd);
+function isMobileNav() {
+  return window.matchMedia('(max-width: 900px)').matches;
 }
 
-function revealActiveTab() {
-  const nav=document.querySelector('.nav-wrap nav');
-  const active=nav?.querySelector('[data-tab][aria-current="page"]');
-  if(!nav||!active) return;
-  const navBox=nav.getBoundingClientRect();
-  const item=active.getBoundingClientRect();
-  if(item.left<navBox.left+8) nav.scrollLeft-=navBox.left-item.left+16;
-  else if(item.right>navBox.right-8) nav.scrollLeft+=item.right-navBox.right+16;
-  updateNavScrollState();
+function setNavDrawer(open) {
+  const toggle=$('nav-toggle');
+  const backdrop=$('nav-backdrop');
+  const drawer=$('nav-wrap');
+  const shouldOpen=Boolean(open)&&isMobileNav();
+  document.body.classList.toggle('nav-open',shouldOpen);
+  if(toggle) {
+    toggle.setAttribute('aria-expanded',String(shouldOpen));
+    toggle.setAttribute('aria-label',shouldOpen?'Fechar menu':'Abrir menu');
+  }
+  if(backdrop) backdrop.hidden=!shouldOpen;
+  if(drawer) drawer.setAttribute('aria-hidden',shouldOpen||!isMobileNav()?'false':'true');
+  if(shouldOpen) $('nav-close')?.focus();
+  else if(document.activeElement && drawer?.contains(document.activeElement)) toggle?.focus();
+}
+
+function closeNavDrawer() {
+  if(document.body.classList.contains('nav-open')) setNavDrawer(false);
 }
 
 function route() {
@@ -569,29 +572,29 @@ function route() {
   });
   if(tab==='desprescricao' && typeof renderDeprescribing==='function') renderDeprescribing();
   if(tab==='interacoes' && typeof renderInteractionChecker==='function') renderInteractionChecker();
+  closeNavDrawer();
   updateNavigationIndicator();
-  revealActiveTab();
   window.scrollTo(0,0);
   if(tab!=='medicamentos' && drugDialog.open) drugDialog.close();
   syncScenarioUrl();
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{
+  if(!isMobileNav()) setNavDrawer(false);
   updateNavigationIndicator(false);
-  updateNavScrollState();
 });
-if(window.ResizeObserver) new ResizeObserver(()=>{
-  updateNavigationIndicator(false);
-  updateNavScrollState();
-}).observe($('nav-indicator').parentElement);
-document.querySelector('.nav-wrap nav')?.addEventListener('scroll',()=>{
-  updateNavigationIndicator(false);
-  updateNavScrollState();
-},{passive:true});
-document.fonts?.ready.then(()=>{
-  updateNavigationIndicator(false);
-  updateNavScrollState();
+if(window.ResizeObserver) new ResizeObserver(()=>updateNavigationIndicator(false)).observe($('nav-indicator').parentElement);
+document.fonts?.ready.then(()=>updateNavigationIndicator(false));
+$('nav-toggle')?.addEventListener('click',()=>setNavDrawer(!document.body.classList.contains('nav-open')));
+$('nav-close')?.addEventListener('click',()=>setNavDrawer(false));
+$('nav-backdrop')?.addEventListener('click',()=>setNavDrawer(false));
+document.querySelector('.nav-wrap nav')?.addEventListener('click',(event)=>{
+  if(event.target.closest('[data-tab]')) closeNavDrawer();
 });
+document.addEventListener('keydown',(event)=>{
+  if(event.key==='Escape') closeNavDrawer();
+});
+setNavDrawer(false);
 initRadarInteractions(document);
 initClinicalProfiles();
 const restored=applyScenarioFromUrl();

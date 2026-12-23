@@ -70,7 +70,13 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="#cenario" aria-label="PsicoGeriatria, cenário clínico"><img class="brand-mark" src="psicogeriatria-marca-cerebro.png" width="41" height="41" alt=""><span>Psico<span class="brand-accent">Geriatria</span></span></a>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-wrap"><span aria-hidden="true">☰</span></button>
+    <div class="nav-backdrop" id="nav-backdrop" hidden></div>
     <div class="nav-wrap" id="nav-wrap">
+      <div class="nav-drawer-head">
+        <p class="nav-drawer-title">Menu</p>
+        <button type="button" class="nav-close" id="nav-close" aria-label="Fechar menu">×</button>
+      </div>
       <nav aria-label="Navegação principal"><a href="#cenario" data-tab="cenario">Cenário</a><a href="#medicamentos" data-tab="medicamentos">Medicamentos</a><a href="#trocas" data-tab="trocas">Trocas</a><a href="#desprescricao" data-tab="desprescricao">Desprescrição</a><a href="#associacoes" data-tab="associacoes">Associações</a><a href="#interacoes" data-tab="interacoes">Interações</a><a href="#escalas" data-tab="escalas">Escalas</a><a href="#evidencias" data-tab="evidencias">Evidências</a><span id="nav-indicator" class="nav-indicator" aria-hidden="true" hidden></span></nav>
     </div>
   </div>
