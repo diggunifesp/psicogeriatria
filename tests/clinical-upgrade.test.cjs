@@ -19,7 +19,7 @@ const api=vm.runInContext(`({
 
 const ids=Object.keys(api.drugs);
 
-test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay aligned with the eight-tab shell',()=>{
+test('upgrade assets, dysphagia filter chip, acute reference and cache v8 stay aligned with the eight-tab shell',()=>{
   assert.match(html,/data-tab="cenario"/);
   assert.equal([...html.matchAll(/data-tab="/g)].length,8);
   assert.doesNotMatch(html,/data-tab="alertas"/);
@@ -27,7 +27,10 @@ test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay a
   assert.match(html,/Alternativa para disfagia/);
   assert.match(html,/id="acute-alerts-dialog"/);
   assert.match(html,/data-open-acute-alerts/);
-  assert.match(html,/Alertas graves \/ Condutas agudas/);
+  assert.match(html,/id="acute-alerts-title"[^>]*>Alertas graves \/ Condutas agudas</);
+  assert.doesNotMatch(html,/acute-alert-banner/);
+  assert.doesNotMatch(html,/alert-trigger/);
+  assert.doesNotMatch(html,/Abrir condutas agudas/);
   assert.match(html,/clinical-upgrade\.css/);
   assert.match(html,/dysphagia\.js/);
   assert.match(html,/practical-monitoring\.js/);
@@ -37,7 +40,7 @@ test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay a
     assert.equal(existsSync(path.join(dist,file)),true,file);
   }
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v7/);
+  assert.match(sw,/psicogeri-v8/);
   assert.match(sw,/\.\/dysphagia\.js/);
   assert.match(sw,/\.\/practical-monitoring\.js/);
   assert.match(sw,/\.\/acute-alerts-data\.js/);
@@ -45,9 +48,13 @@ test('upgrade assets, dysphagia filter chip, acute reference and cache v7 stay a
   assert.match(sw,/\.\/clinical-upgrade\.css/);
   const cenario=html.slice(html.indexOf('<section id="cenario"'),html.indexOf('<section id="medicamentos"'));
   const interacoes=html.slice(html.indexOf('<section id="interacoes"'),html.indexOf('<section id="escalas"'));
-  assert.match(cenario,/data-open-acute-alerts/);
-  assert.match(interacoes,/data-open-acute-alerts/);
+  assert.match(cenario,/class="button outline"[^>]*data-open-acute-alerts[^>]*>Condutas agudas</);
+  assert.match(interacoes,/class="button outline"[^>]*data-open-acute-alerts[^>]*>Condutas agudas</);
   assert.match(html,/nav-drawer-footer/);
+  assert.match(html,/nav-drawer-footer[\s\S]*class="button outline"[^>]*data-open-acute-alerts[^>]*>Condutas agudas</);
+  const css=readFileSync(path.join(dist,'clinical-upgrade.css'),'utf8');
+  assert.doesNotMatch(css,/acute-alert-banner/);
+  assert.doesNotMatch(css,/alert-trigger/);
 });
 
 test('all 69 drugs have a dysphagia profile and the filter keeps only drops, solution, ODT, dispersible, SL or patch',()=>{
