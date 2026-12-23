@@ -24,7 +24,7 @@ Com Node.js 20 ou superior:
 node --test
 ```
 
-O conjunto atual contém 56 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+O conjunto atual contém 57 testes. Eles verificam cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
 
 ## Estrutura
 

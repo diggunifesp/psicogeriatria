@@ -133,8 +133,6 @@ const exampleScenarios = {
   depression:{condition:'depression',cognition:'preserved',subtype:'episode',targets:['insomnia','appetite']},
   bpsd:{condition:'bpsd',cognition:'alzheimer',subtype:'agitation'},
 };
-let mobileResultsArmed = false;
-
 function scenarioIsComplete() {
   if (!state.condition || !state.cognition) return false;
   if (state.condition==='cognitive') return !cognitiveNeedsStage(state.cognition) || Boolean(state.subtype);
@@ -172,15 +170,6 @@ function updateJumpResults(hasResults) {
   jump.hidden=!(mobile && hasResults && !resultsAreVisible());
 }
 
-function maybeRevealResults(hasResults) {
-  updateJumpResults(hasResults);
-  if(!hasResults) { mobileResultsArmed=false; return; }
-  if(!window.matchMedia('(max-width: 710px)').matches || mobileResultsArmed) return;
-  mobileResultsArmed=true;
-  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('results').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
-}
-
 function loadExampleScenario(kind) {
   const example=exampleScenarios[kind];
   if(!example) return;
@@ -190,14 +179,14 @@ function loadExampleScenario(kind) {
   $('reset').textContent='Limpar cenário';
   renderForm();
   renderResults();
-  maybeRevealResults(true);
+  updateJumpResults(true);
 }
 
 function renderResults() {
   if(state.condition==='reference'&&!state.safety.has('crisis')) {
     compared=null;
     $('results').innerHTML=renderClinicalReferenceResults(state);
-    maybeRevealResults(true);
+    updateJumpResults(true);
     return;
   }
   const plan=clinicalPlan(state);
@@ -205,7 +194,6 @@ function renderResults() {
     compared=null;
     $('results').innerHTML=renderEmptyGuide(plan);
     updateJumpResults(false);
-    mobileResultsArmed=false;
     return;
   }
   const combinations=plan.combinations??[];
@@ -229,7 +217,7 @@ function renderResults() {
   const optionsLayout=graphIds.length ? `<div class="result-grid">${options}${renderRadar(current,plan)}</div>` : options;
   const antiAmyloid = plan.antiAmyloid ? renderAntiAmyloid(plan.antiAmyloid) : '';
   $('results').innerHTML=`<section class="context ${plan.kind}" aria-label="Contexto da decisão"><span class="context-icon" aria-hidden="true">${plan.kind==='info'?'i':'!'}</span><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`;
-  maybeRevealResults(scenarioIsComplete());
+  updateJumpResults(scenarioIsComplete());
 }
 
 $('case-form').addEventListener('change',(event)=>{
@@ -276,7 +264,6 @@ $('reset').addEventListener('click',()=>{
   $('case-status').textContent='Sem seleção';
   $('reset').textContent='Limpar cenário';
   compared=null;
-  mobileResultsArmed=false;
   renderForm();
   renderResults();
   $('condition').focus();
