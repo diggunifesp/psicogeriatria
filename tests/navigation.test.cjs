@@ -102,10 +102,11 @@ test('desktop centers the eight tabs and mobile opens a left drawer',()=>{
   assert.match(html,/id="nav-close"[^>]*aria-label="Fechar menu"/);
   assert.match(html,/id="nav-backdrop"/);
   assert.match(html,/<button type="button" class="nav-toggle"[\s\S]*?<a class="brand"/);
-  assert.match(css,/\.header-inner\{[^}]*grid-template-columns:1fr auto 1fr/);
-  assert.match(css,/\.nav-wrap\{[^}]*justify-self:center/);
-  assert.match(css,/\.nav-wrap\{[^}]*grid-column:2/);
-  assert.match(css,/\.brand\{grid-column:1;justify-self:start\}/);
+  assert.match(css,/\.header-inner\{[^}]*display:flex/);
+  assert.match(css,/\.header-inner\{[^}]*gap:0/);
+  assert.match(css,/\.nav-wrap\{[^}]*justify-content:center/);
+  assert.match(css,/\.nav-wrap\{[^}]*flex:1 1 auto/);
+  assert.match(css,/\.brand\{flex:0 0 auto\}/);
   assert.match(css,/\.workspace\{display:grid;grid-template-columns:304px minmax\(0,1fr\);gap:20px/);
   assert.doesNotMatch(css,/\.header-inner\{[^}]*grid-template-columns:304px minmax\(0,1fr\)/);
   assert.match(css,/nav a\{[^}]*font-size:15\.5px/);
@@ -123,5 +124,5 @@ test('desktop centers the eight tabs and mobile opens a left drawer',()=>{
   assert.match(app,/nav-backdrop/);
   assert.match(app,/closeNavDrawer/);
   assert.doesNotMatch(app,/function updateNavScrollState/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v11/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v12/);
 });
