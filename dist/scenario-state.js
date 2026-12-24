@@ -314,9 +314,5 @@ function drugQuickActionsHTML(id) {
 }
 
 function resultsBarHTML() {
-  return `<div class="results-bar" role="region" aria-label="Ações do cenário">
-    <button type="button" class="button outline" id="copy-scenario-link">Copiar link</button>
-    <button type="button" class="button outline" id="copy-scenario-summary">Copiar resumo</button>
-    <p class="results-bar-status" id="results-bar-status" aria-live="polite"></p>
-  </div>`;
+  return '';
 }

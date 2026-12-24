@@ -26,6 +26,9 @@ nav a[aria-current]{color:var(--dark)}
 .edition i{width:6px;height:6px;border-radius:50%;background:#986458}
 .page{width:min(1920px,calc(100% - clamp(48px,5vw,112px)));margin:auto}
 .page-title{display:flex;justify-content:space-between;align-items:end;gap:20px;padding:37px 0 27px}
+.page-title-compact{padding:20px 0 14px}
+.page-title-compact h1{font-size:clamp(34px,4.1vw,52px);margin:4px 0 6px}
+.page-title-compact p{font-size:14px;max-width:68ch}
 .eyebrow{font-size:10px;letter-spacing:.17em;font-weight:700;color:var(--plum)}
 h1,h2,h3,p{margin:0}
 h1{font:400 clamp(48px,5.6vw,76px)/.98 var(--title);letter-spacing:-.03em;margin:6px 0 11px}
@@ -45,7 +48,7 @@ h1 span{color:var(--plum)}
 .panel-heading p,.section-note,.hint{color:var(--muted);font-size:12px;line-height:1.45;margin-top:3px}
 .mini-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--wash);color:var(--plum);font-size:19px}
 .field{margin-bottom:12px}
-.field label,legend,.catalog-controls label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.field label,legend,.catalog-controls label,.catalog-toolbar label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
 select,input[type=search],input[type=number]{width:100%;border:1px solid #e1d6d2;border-radius:8px;padding:9px 10px;background:#fffdf9;color:var(--ink)}
 :root{--select-height:39px}
 select{font-size:13px;min-height:var(--select-height)}
@@ -180,17 +183,15 @@ input[type=checkbox]{accent-color:var(--plum)}
 .sources{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px;font-size:11px}
 .sources a{font-weight:700;text-underline-offset:2px}
 .empty{padding:19px 16px;color:var(--muted);font-size:13px}
-.catalog-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px;margin-bottom:13px}
-.catalog-controls>label:first-child{grid-column:1/-1;margin:0}
-.catalog-controls .toggle-line{
-  align-self:end;
-  align-items:center;
-  min-height:var(--select-height);
-  margin:0;
-}
-.catalog-controls .toggle-line input{margin:0}
+.catalog-toolbar{display:grid;grid-template-columns:minmax(180px,1.35fr) minmax(140px,.7fr) minmax(150px,.8fr) auto auto;gap:10px 12px;align-items:end;padding:12px 14px;margin:0 0 12px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.catalog-toolbar label{margin:0 0 4px}
+.catalog-toolbar .catalog-toggle,.catalog-toolbar .catalog-filter-chip{align-self:end;margin:0;min-height:var(--select-height)}
+.catalog-toolbar .catalog-toggle{align-items:center}
+.catalog-toolbar .catalog-toggle input,.catalog-toolbar .catalog-filter-chip input{margin:0}
 .catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.catalog .drug-row{background:var(--paper);padding:15px}
+.catalog .drug-row{background:var(--paper);padding:14px}
+.catalog-blurb{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.badge.subtle{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600}
 .evidence-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .evidence-grid>.panel{padding:15px}
 .evidence-grid h2{font-size:16px}
@@ -203,8 +204,19 @@ input[type=checkbox]{accent-color:var(--plum)}
 .drug-evidence details>p{margin-top:10px;color:var(--muted);font-size:13px}
 footer{color:var(--muted);font-size:11px;border-top:1px solid var(--line);padding:15px 0 22px;margin-top:21px}
 dialog{border:1px solid var(--line);color:var(--ink);background:var(--paper);border-radius:16px;width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);padding:0;overflow:hidden}
+#drug-dialog{width:min(980px,calc(100% - 24px));max-height:92dvh}
 #drug-dialog[open]{display:flex;flex-direction:column}
-.drug-dialog-header{flex:none;padding:22px 22px 0}
+.drug-dialog-header{flex:none;padding:18px 22px 0}
+.ficha-safety-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--line);font-size:13px;color:#6f1d1d}
+@media(min-width:711px){.ficha-safety-strip{flex-wrap:nowrap}}
+.ficha-safety-strip .text-link{min-height:auto;padding:0;font-size:13px}
+.safety-dot,.tab-alert-dot{width:8px;height:8px;border-radius:50%;background:#9b1c1c;display:inline-block;flex:none}
+.tab-alert-dot{margin-left:6px;vertical-align:middle}
+.scenario-copy-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scenario-copy-actions[hidden]{display:none!important}
+.context.is-compact{padding:8px 12px}
+.context.is-compact p{margin-top:2px}
+.context.is-compact .action-links{margin-top:6px}
 #dialog-content{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 22px 22px}
 dialog::backdrop{background:rgba(39,26,37,.55)}
 dialog .close{position:absolute;top:11px;right:11px;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--dark);font-size:23px;line-height:1}
@@ -265,7 +277,7 @@ dialog p{font-size:13px;color:var(--muted);margin-top:4px}
 .patient-context-alerts strong{display:block;font-size:13px;margin-bottom:6px}
 .patient-context-alerts ul{margin:0;padding-left:18px}
 .patient-context-alerts li+li{margin-top:5px}
-.drug-quick-actions{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#faf7f2}
+.drug-quick-actions{margin:12px 0 0;padding:0;border:0;background:transparent}
 .drug-quick-actions .eyebrow{margin-bottom:4px}
 .drug-quick-actions .action-links{margin-top:6px}
 #combo-base.is-preselected{border-color:var(--plum);box-shadow:0 0 0 3px var(--wash)}
@@ -343,8 +355,6 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .action-links .button{text-decoration:none}
 .alert-list{display:grid;gap:7px;margin-top:9px}
 .alert-list .context{padding:10px;display:block;font-size:12px}
-.catalog-controls{grid-template-columns:minmax(0,1fr) minmax(160px,.55fr) auto;align-items:end}
-.catalog-controls>div label{margin:0 0 3px}
 .catalog-count{color:var(--muted);font-size:12px;margin:0 0 8px}
 .monitor-list{padding:0 0 0 17px;color:var(--muted);font-size:13px;margin-top:6px}
 .monitor-list li+li{margin-top:7px}
@@ -355,8 +365,9 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .treatment-guide dt{font-weight:700;color:var(--dark)}
 .treatment-guide dd{margin:2px 0 0;color:var(--muted)}
 .sources span{font-weight:700;color:var(--muted)}
-@media(max-width:920px){.catalog-controls{grid-template-columns:1fr 1fr}.catalog-controls .toggle-line{grid-column:1/-1}}
-@media(max-width:710px){.workflow,.catalog-controls{grid-template-columns:1fr}.workflow-form{padding:14px}.workflow-result .summary{padding:14px}.switch-pair{grid-template-columns:1fr}.switch-pair-arrow{align-self:center;height:18px;margin-bottom:0;transform:rotate(90deg)}}
+@media(max-width:1100px){.catalog-toolbar{grid-template-columns:minmax(0,1.2fr) minmax(140px,.8fr) minmax(150px,.8fr)}.catalog-toolbar .catalog-toggle,.catalog-toolbar .catalog-filter-chip{grid-column:auto}}
+@media(max-width:920px){.catalog-toolbar{grid-template-columns:1fr 1fr}.catalog-toolbar-search{grid-column:1/-1}}
+@media(max-width:710px){.workflow,.catalog-toolbar{grid-template-columns:1fr}.workflow-form{padding:14px}.workflow-result .summary{padding:14px}.switch-pair{grid-template-columns:1fr}.switch-pair-arrow{align-self:center;height:18px;margin-bottom:0;transform:rotate(90deg)}.page-title-compact{padding:16px 0 12px}.page-title-compact h1{font-size:clamp(30px,9vw,40px)}}
 .target-rationales{list-style:none;margin:7px 0 0;padding:0;font-size:12px;color:#493f47}
 .target-rationales li+li{margin-top:7px}
 .target-rationales strong{color:var(--dark)}
@@ -467,7 +478,7 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .chips{gap:8px}
 .toggle-line{font-size:13px;line-height:1.45;gap:8px}
 .toggle-line input{width:18px;height:18px;margin-top:2px}
-.field label,legend,.catalog-controls label,.panel-heading p,.section-note,.hint{font-size:13px}
+.field label,legend,.catalog-controls label,.catalog-toolbar label,.panel-heading p,.section-note,.hint{font-size:13px}
 .page-title p{font-size:16px;line-height:1.5;max-width:62ch}
 .edition{border:0;padding:0;border-radius:0;background:transparent;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);text-transform:none}
 .button{font-size:13px;min-height:40px}
@@ -544,7 +555,7 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 @media print{
   @page{margin:14mm}
   html,body{background:#fff!important;color:#111!important}
-  .site-header,nav,.nav-wrap,.nav-toggle,.nav-backdrop,.nav-drawer-head,.edition,.case-panel,#reset,.jump-results,.results-bar,.catalog-controls,.catalog-applications,.catalog-count,#catalog,.workflow,.page-title p,.example-row,.compare-check,.radar-panel,.case-actions,.site-footer,.print-hide{display:none!important}
+  .site-header,nav,.nav-wrap,.nav-toggle,.nav-backdrop,.nav-drawer-head,.edition,.case-panel,#reset,.jump-results,.results-bar,.scenario-copy-actions,.catalog-controls,.catalog-toolbar,.catalog-applications,.catalog-count,#catalog,.workflow,.page-title p,.example-row,.compare-check,.radar-panel,.case-actions,.site-footer,.print-hide{display:none!important}
   .page,.header-inner{width:100%!important;margin:0!important}
   .page-title{padding:0 0 12px}
   .page-title h1{font-size:28px;margin:0}

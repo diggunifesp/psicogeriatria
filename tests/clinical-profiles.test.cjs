@@ -60,6 +60,10 @@ test('clinical profiles keep the original radar and legacy details while preserv
   for(const id of Object.keys(api.clinicalProfiles)) {
     const markup=api.clinicalProfileDialog(id,'<p>Legacy access and presentations</p>',null);
     assert.equal((markup.match(/role="tabpanel"/g)||[]).length,4);
+    assert.match(markup,/Resumo e doses/);
+    assert.match(markup,/Apresentações/);
+    assert.match(markup,/Monitoramento/);
+    assert.match(markup,/Segurança/);
     assert.match(markup,/Legacy access and presentations/);
     assert.doesNotMatch(markup,/undefined|NaN/);
     if(api.drugs[id].profile) assert.equal((markup.match(/class="radar-series"/g)||[]).length,1);

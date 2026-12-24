@@ -1,10 +1,9 @@
 .page-title-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nav-drawer-footer{display:none}
-.catalog-filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .catalog-filter-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px}
 .catalog-filter-chip:has(input:checked){background:#fdecee;border-color:#c4534c;color:#6f1d1d}
 .catalog-filter-chip input{width:18px;height:18px;margin:0}
-.dysphagia-block,.practical-monitor{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fffdf9}
+.dysphagia-block,.practical-monitor{margin:0 0 16px;padding:0;border:0;background:transparent}
 .dysphagia-block h3,.practical-monitor h3{margin:0 0 8px;font-size:16px;color:var(--dark)}
 .dysphagia-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .dysphagia-tag{display:inline-flex;align-items:center;min-height:28px;padding:3px 8px;border-radius:999px;background:var(--sage);color:var(--teal);font-size:12px;font-weight:700}
@@ -12,7 +11,7 @@
 .dysphagia-forms li+li,.practical-monitor li+li,.clinical-alert li+li,.acute-card li+li{margin-top:6px}
 .practical-monitor-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
 .practical-monitor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.practical-monitor-grid>section{padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf7f2}
+.practical-monitor-grid>section{padding:0;border:0;background:transparent}
 .practical-monitor h4,.acute-card h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .copy-status{min-height:1.2em;margin:8px 0 0;color:var(--teal);font-size:13px;font-weight:700}
 .clinical-alert{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid #ead5ad;background:#fff6e8;color:#633e16}
@@ -32,7 +31,7 @@
 .interaction-finding.is-critical .eyebrow{color:#9b1c1c;font-weight:800}
 .interaction-finding.is-moderate{border-left:5px solid #c9842a}
 .clinical-warning{border-left:5px solid #9b1c1c!important;background:#fdecee!important;color:#6f1d1d!important}
-.clinical-profile-summary>section:last-child{border-color:#c4534c;background:#fdecee}
+.clinical-profile-summary>section:last-child p{color:var(--ink)}
 #acute-alerts-dialog{width:min(920px,calc(100% - 24px));max-height:92dvh;padding:0;overflow:hidden}
 #acute-alerts-dialog[open]{display:flex;flex-direction:column}
 .acute-alerts-header{flex:none;padding:20px 22px 12px;border-bottom:1px solid var(--line)}
@@ -53,9 +52,12 @@
 @media(max-width:710px){
   .page-title-actions,.practical-monitor-head{align-items:stretch}
   .page-title-actions .button,.practical-monitor-head .button{width:100%;white-space:normal}
+  #cenario .page-title-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  #cenario .page-title-actions .button{width:auto}
+  #cenario .scenario-copy-actions{display:contents}
   #acute-alerts-dialog{width:calc(100% - 12px)}
   .acute-alerts-header,.acute-alerts-body{padding-left:14px;padding-right:14px}
 }
 @media print{
-  .nav-drawer-footer,.catalog-filter-row,[data-open-acute-alerts],#acute-alerts-dialog{display:none!important}
+  .nav-drawer-footer,.catalog-filter-chip,[data-open-acute-alerts],#acute-alerts-dialog{display:none!important}
 }

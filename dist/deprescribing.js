@@ -32,26 +32,26 @@ function renderDeprescribing() {
       <h2>${deprescribingEscape(guide.title)}</h2>
       <p>${deprescribingEscape(guide.summary)}</p>
       <section>
-        <h3>Quando considerar desprescrição</h3>
-        <ul>${consider}</ul>
-      </section>
-      <section>
         <h3>Esquema prático de redução gradual</h3>
         <ol>${taper}</ol>
       </section>
-      <section>
-        <h3>Retirada vs recaída</h3>
+      <details class="deprescribing-fold">
+        <summary>Quando considerar desprescrição</summary>
+        <ul>${consider}</ul>
+      </details>
+      <details class="deprescribing-fold">
+        <summary>Retirada vs recaída</summary>
         <div class="deprescribing-table-wrap">
           <table class="deprescribing-table">
             <thead><tr><th>Eixo</th><th>Retirada / descontinuação</th><th>Recaída</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
         </div>
-      </section>
-      <section>
-        <h3>Monitoramento e sinais de alerta</h3>
+      </details>
+      <details class="deprescribing-fold">
+        <summary>Monitoramento e sinais de alerta</summary>
         <ul>${monitor}</ul>
-      </section>
+      </details>
       <section class="deprescribing-simulator">
         <h3>Simulador simples de etapas de redução</h3>
         <p class="hint">O cronograma é ilustrativo. O ajuste é individualizado pelo médico conforme formulação, fragilidade e tolerância.</p>

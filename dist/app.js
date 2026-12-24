@@ -77,20 +77,42 @@ function accessCost(id) {
   return `${d.sus?`<span class="badge sus" title="${escapeHTML(d.sus[1])}">${d.sus[0]}</span>`:''}${p?`<span class="badge price" title="${escapeHTML(title)}">${money.format(estimate.amount)} / ${escapeHTML(estimate.unit)}*</span>`:note?`<span class="badge price" title="${escapeHTML(note.detail)}">${escapeHTML(note.label)}</span>`:''}`;
 }
 
+function firstClinicalSentence(text) {
+  const value=String(text??'').trim();
+  const match=value.match(/^(.+?[.!?])(?:\s|$)/);
+  return match?match[1]:value;
+}
+
+function catalogCardBadges(id) {
+  const badges=[];
+  if(typeof dysphagiaFriendly==='function' && dysphagiaFriendly(id)) badges.push('<span class="badge subtle">Disfagia</span>');
+  if(clinicalProfiles[id]) badges.push(`<span class="badge subtle">${escapeHTML(clinicalProfileKinds[clinicalProfiles[id].kind])}</span>`);
+  return badges.join('');
+}
+
+function renderCatalogCard(id) {
+  const d=drugs[id];
+  const blurb=firstClinicalSentence(clinicalProfiles[id]?.strength||d.uses);
+  return `<article data-drug-card="${id}" class="drug-row catalog-card">
+    <div class="drug-head"><div><button type="button" class="drug-name" data-drug="${id}">${d.name}</button><span class="drug-class">${d.group}</span></div></div>
+    <p class="catalog-blurb">${escapeHTML(blurb)}</p>
+    <div class="drug-foot">${accessCost(id)}${catalogCardBadges(id)}</div>
+  </article>`;
+}
+
 function renderCard(id,item) {
+  if(!item) return renderCatalogCard(id);
   const d=drugs[id], active=compared?.includes(id);
-  const brands=commercialShort(id);
-  const brandLabel=brands&&!commercialProducts[id]?.short?'Nomes comerciais: '+brands:brands||'Sem marca brasileira confirmada';
-  const compareBox=item && d.profile ? `<label class="compare-check"><input type="checkbox" data-compare="${id}" aria-label="Comparar ${d.name}" ${active?'checked':''}> Radar</label>` : '';
-  return `<article data-drug-card="${id}" class="drug-row ${item&&active?'is-checked':''}">
-    <div class="drug-head"><div><button type="button" class="drug-name" data-drug="${id}">${d.name}</button><span class="drug-class">${d.group}</span><span class="drug-brands">${escapeHTML(brandLabel)}</span></div>${compareBox}</div>
+  const compareBox=d.profile ? `<label class="compare-check"><input type="checkbox" data-compare="${id}" aria-label="Comparar ${d.name}" ${active?'checked':''}> Radar</label>` : '';
+  const rationale=item.details?.length
+    ? `<ul class="target-rationales">${item.details.map(({target,reason,pending})=>`<li><strong>${target}.</strong> ${reason}${pending.length?`<div class="target-criteria"><strong>A confirmar</strong><ul>${pending.map(label=>`<li>${label}</li>`).join('')}</ul></div>`:''}</li>`).join('')}</ul>`
+    : `<p>${item.reason??d.uses}</p>`;
+  return `<article data-drug-card="${id}" class="drug-row ${active?'is-checked':''}">
+    <div class="drug-head"><div><button type="button" class="drug-name" data-drug="${id}">${d.name}</button><span class="drug-class">${d.group}</span></div>${compareBox}</div>
     ${clinicalProfileCardLink(id)}
-    ${item?.details?.length
-      ? `<ul class="target-rationales">${item.details.map(({target,reason,pending})=>`<li><strong>${target}.</strong> ${reason}${pending.length?`<div class="target-criteria"><strong>A confirmar</strong><ul>${pending.map(label=>`<li>${label}</li>`).join('')}</ul></div>`:''}</li>`).join('')}</ul>`
-      : `<p>${item?.reason??d.uses}</p>`}
-    <div class="tradeoff"><strong>Efeitos colaterais</strong><p>${item ? d.adverse : d.adverse.split('. ')[0]}</p></div>
-    ${item?renderClinicalDose(id,item):''}
-    <div class="drug-foot">${item?.benefits.map(v=>`<span class="badge benefit">${v}</span>`).join('')??''}${accessCost(id)}${item?.flags.map(v=>`<span class="badge warn">${v}</span>`).join('')??''}</div>
+    ${rationale}
+    ${renderClinicalDose(id,item)}
+    <div class="drug-foot">${item.benefits.map(v=>`<span class="badge benefit">${v}</span>`).join('')}${accessCost(id)}${item.flags.map(v=>`<span class="badge warn">${v}</span>`).join('')}</div>
   </article>`;
 }
 
@@ -239,8 +261,14 @@ function flashResultsBar(message) {
   },2200);
 }
 
+function syncScenarioCopyActions() {
+  const box=$('scenario-copy-actions');
+  if(box) box.hidden=!hasActiveScenario(state);
+}
+
 function withResultsChrome(html) {
-  return `${hasActiveScenario(state)?resultsBarHTML():''}${html}`;
+  syncScenarioCopyActions();
+  return html;
 }
 
 function renderResults() {
@@ -265,7 +293,7 @@ function renderResults() {
   compared=graphIds.length?current:null;
   const totalOptions=plan.options.length+combinations.length;
   const optionsHeading=combinations.length?'Estratégias farmacológicas combinadas':state.condition==='bpsd'?'Opções farmacológicas':plan.kind==='danger'?'Opções para revisão especializada':'Opções para discutir';
-  const options=totalOptions ? `<section class="panel options"><div class="options-head"><div><h2>${optionsHeading}</h2><p class="section-note">${combinations.length?'Cada cartão representa a associação completa; abra os componentes para revisar doses, apresentações e monitorização.':'Toque ou clique no nome para abrir a ficha e o radar individual.'}</p></div><span class="count">${totalOptions} ${totalOptions===1?'opção':'opções'}</span></div>
+  const options=totalOptions ? `<section class="panel options"><div class="options-head"><div><h2>${optionsHeading}</h2>${combinations.length?'<p class="section-note">Cada cartão representa a associação completa; abra os componentes para revisar doses, apresentações e monitorização.</p>':''}</div><span class="count">${totalOptions} ${totalOptions===1?'opção':'opções'}</span></div>
     ${combinations.length?`<div class="combination-stack">${combinations.map(renderTherapeuticCombination).join('')}</div>`:''}
     ${plan.options.length?`<div class="drug-stack">${plan.options.map(item=>renderCard(item.id,item)).join('')}</div>`:''}
     ${plan.options.some(({id})=>pricing[id])?'<p class="hint">* Estimativa mensal para 1 unidade/dia nos tratamentos orais. Quando indicado, o preço é por ampola, frasco ou dispositivo. Consulte a apresentação na ficha e as cotações em Evidências.</p>':''}</section>` : '';
@@ -279,7 +307,7 @@ function renderResults() {
       '<div class="action-links case-actions"><a class="button outline" href="#trocas" data-import-case="switch">Planejar troca</a><a class="button outline" href="#associacoes" data-import-case="combo">Avaliar associação</a></div>' : '';
   const optionsLayout=graphIds.length ? `<div class="result-grid">${options}${renderRadar(current,plan)}</div>` : options;
   const antiAmyloid = plan.antiAmyloid ? renderAntiAmyloid(plan.antiAmyloid) : '';
-  $('results').innerHTML=withResultsChrome(`<section class="context ${plan.kind}" aria-label="Contexto da decisão"><span class="context-icon" aria-hidden="true">${plan.kind==='info'?'i':'!'}</span><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`);
+  $('results').innerHTML=withResultsChrome(`<section class="context ${plan.kind} is-compact" aria-label="Contexto da decisão"><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`);
   updateJumpResults(scenarioIsComplete());
   syncScenarioUrl();
 }
@@ -341,6 +369,17 @@ $('jump-results')?.addEventListener('click',()=>{
 window.addEventListener('scroll',()=>updateJumpResults(scenarioIsComplete()),{passive:true});
 window.addEventListener('resize',()=>updateJumpResults(scenarioIsComplete()));
 
+document.addEventListener('click',(event)=>{
+  if(event.target.id==='copy-scenario-link') {
+    const tab=currentTab();
+    copyText(scenarioShareUrl({origin:location.origin,pathname:location.pathname,state,tab})).then(()=>flashResultsBar('Link copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o link.'));
+    return;
+  }
+  if(event.target.id==='copy-scenario-summary') {
+    copyText(buildClinicalSummary(state)).then(()=>flashResultsBar('Resumo copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o resumo.'));
+  }
+});
+
 $('results').addEventListener('click',(event)=>{
   if(event.target.id==='review-amyloid-criteria') {
     const criteria = $('amyloid-criteria');
@@ -351,15 +390,6 @@ $('results').addEventListener('click',(event)=>{
   const example=event.target.closest('[data-example]');
   if(example) {
     loadExampleScenario(example.dataset.example);
-    return;
-  }
-  if(event.target.id==='copy-scenario-link') {
-    const tab=currentTab();
-    copyText(scenarioShareUrl({origin:location.origin,pathname:location.pathname,state,tab})).then(()=>flashResultsBar('Link copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o link.'));
-    return;
-  }
-  if(event.target.id==='copy-scenario-summary') {
-    copyText(buildClinicalSummary(state)).then(()=>flashResultsBar('Resumo copiado!')).catch(()=>flashResultsBar('Não foi possível copiar o resumo.'));
     return;
   }
   if(event.target.id!=='bpsd-example') return;
@@ -388,7 +418,7 @@ function renderCatalog() {
     return (!badgeMode||d.sus) && (!category||d.category===category) && (!application||clinicalProfileApplications(id).includes(application)) && (!dysphagiaOnly||dysphagiaFriendly(id)) && normalize(d.name+' '+d.group+' '+commercialSearchTerms(id)).includes(query);
   }).sort((a,b)=>drugs[a].name.localeCompare(drugs[b].name,'pt-BR'));
   $('catalog-count').textContent=matches.length+' '+(matches.length===1?'medicamento':'medicamentos');
-  $('catalog').innerHTML=matches.map(id=>renderCard(id)).join('') || '<p class="panel empty">Nenhum medicamento encontrado.</p>';
+  $('catalog').innerHTML=matches.map(id=>renderCatalogCard(id)).join('') || '<p class="panel empty">Nenhum medicamento encontrado.</p>';
 }
 $('drug-search').addEventListener('input',renderCatalog);
 $('drug-sus').addEventListener('change',renderCatalog);
@@ -449,14 +479,14 @@ function openDrug(id,{tab='profile',scenario=null}={}) {
   const accessTitle = d.access ? 'Acesso no Brasil' : 'Acesso no SUS';
   $('dialog-title').textContent = d.name;
   $('dialog-drug-class').textContent = className;
-  const originalContent=`${radar}
-    <h3>Nomes comerciais no Brasil</h3><p>${commercialSummary(id)}</p>
+  const originalContent=`<h3>Nomes comerciais no Brasil</h3><p>${commercialSummary(id)}</p>
     <h3>Apresentações no Brasil</h3><p>${presentationSummary(id)}</p>${presentationNotes[id]&&drugPresentations(id).length?`<p class="hint">${presentationNotes[id]}</p>`:''}
-    <h3>Usos em discussão</h3><p>${d.uses}</p>${d.extra?`<h3>Efeitos que podem pesar na escolha</h3><p>${d.extra}</p>`:''}<h3>Eventos adversos</h3><p>${d.adverse}</p>
-    ${restrictionBlock}<h3>Monitorização clínica e laboratorial</h3><ul class="monitor-list">${monitoringPlan(id).map(([label,text])=>`<li><strong>${label}.</strong> ${text}</li>`).join('')}</ul>
-    ${treatmentGuide}<h3>${accessTitle}</h3><p>${access}</p>
+    <h3>${accessTitle}</h3><p>${access}</p>
     ${price}`;
-  drugDialogContent.innerHTML=`${patientContextBannerHTML(id,context)}${typeof drugHighSeverityHTML==='function'?drugHighSeverityHTML(id):''}${typeof dysphagiaSheetHTML==='function'?dysphagiaSheetHTML(id):''}${typeof practicalMonitoringHTML==='function'?practicalMonitoringHTML(id):''}${drugQuickActionsHTML(id)}${clinicalProfileDialog(id,originalContent,context)}`;
+  const resumoLead=`<h3>Usos em discussão</h3><p>${d.uses}</p>${d.extra?`<h3>Efeitos que podem pesar na escolha</h3><p>${d.extra}</p>`:''}`;
+  const monitoramentoLead=`<h3>Monitorização clínica e laboratorial</h3><ul class="monitor-list">${monitoringPlan(id).map(([label,text])=>`<li><strong>${label}.</strong> ${text}</li>`).join('')}</ul>${treatmentGuide}`;
+  const segurancaLead=`${restrictionBlock}<h3>Eventos adversos</h3><p>${d.adverse}</p>`;
+  drugDialogContent.innerHTML=`${patientContextBannerHTML(id,context)}${drugFichaHTML(id,{original:originalContent,scenario:context,resumoLead,monitoramentoLead,segurancaLead,radar:!clinicalProfiles[id]?radar:''})}`;
   activateClinicalProfileTab(tab);
   if(!drugDialog.open) drugDialog.showModal();
   drugDialogContent.scrollTop = 0;

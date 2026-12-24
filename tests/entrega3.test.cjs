@@ -36,7 +36,7 @@ test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and ser
   assert.equal(existsSync(path.join(dist,'interactions-data.js')),true);
   assert.equal(existsSync(path.join(dist,'deprescribing-data.js')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v9/);
+  assert.match(sw,/psicogeri-v10/);
   assert.match(sw,/\.\/interactions-data\.js/);
   assert.match(sw,/\.\/deprescribing-data\.js/);
   assert.match(sw,/\.\/interactions\.js/);

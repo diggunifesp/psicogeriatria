@@ -11,7 +11,7 @@ function renderInteractionSuggestions() {
   const selected=new Set(interactionState.selected);
   const matches=searchInteractionMedications(interactionState.query).filter(item=>!selected.has(item.id)).slice(0,12);
   if(!interactionState.query.trim()) {
-    box.innerHTML='<p class="hint">Digite o nome genérico, a classe ou o nome comercial. Inclui os 69 psicotrópicos do catálogo e co-medicações de alto risco em idosos.</p>';
+    box.innerHTML='<p class="hint">Digite o nome genérico, a classe ou o nome comercial.</p>';
     return;
   }
   box.innerHTML=matches.length?matches.map(item=>`<button type="button" class="interaction-suggestion" data-interaction-add="${interactionEscape(item.id)}"><strong>${interactionEscape(item.name)}</strong><span>${interactionEscape(item.group)}</span></button>`).join(''):'<p class="hint">Nenhum medicamento encontrado.</p>';
@@ -63,8 +63,7 @@ function renderInteractionResults() {
       <button type="button" class="button" data-interaction-copy ${result.ready?'':'disabled'}>Copiar resumo das interações</button>
       <button type="button" class="button outline" data-interaction-clear>Limpar</button>
       <p class="interaction-copy-status" id="interaction-copy-status" aria-live="polite"></p>
-    </div>
-    <p class="hint">${interactionEscape(INTERACTION_DISCLAIMER)}</p>`;
+    </div>`;
 }
 
 function renderInteractionChecker() {
