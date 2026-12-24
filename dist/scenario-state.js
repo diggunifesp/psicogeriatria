@@ -10,7 +10,13 @@ const CLINICAL_SUMMARY_DISCLAIMER = 'Aviso: ferramenta de apoio à decisão clí
 const escapeScenarioHTML = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function emptyScenarioState() {
-  return {condition:'',cognition:'',subtype:'',targets:new Set(),behaviors:new Set(),risks:new Set(),safety:new Set(),sus:false,cognitiveReview:'',antiAmyloid:{}};
+  return {condition:'',cognition:'',subtype:'',targets:new Set(),behaviors:new Set(),risks:new Set(),safety:new Set(),sus:false,cognitiveReview:'',antiAmyloid:{},priorTrials:new Set()};
+}
+
+function clonePriorTrials(value) {
+  if(typeof normalizePriorTrials==='function') return normalizePriorTrials(value);
+  const ids=!value ? [] : Array.isArray(value) ? value : typeof value[Symbol.iterator]==='function' ? [...value] : [];
+  return new Set(ids.filter(id=>typeof id==='string' && (typeof drugs==='undefined' || drugs[id])));
 }
 
 function cloneScenarioState(state) {
@@ -25,6 +31,7 @@ function cloneScenarioState(state) {
     sus:Boolean(state?.sus),
     cognitiveReview:state?.cognitiveReview??'',
     antiAmyloid:{...(state?.antiAmyloid??{})},
+    priorTrials:clonePriorTrials(state?.priorTrials??[]),
   };
 }
 
@@ -33,7 +40,8 @@ function hasActiveScenario(state) {
   return Boolean(
     state.condition || state.cognition || state.subtype ||
     state.targets?.size || state.behaviors?.size || state.risks?.size || state.safety?.size ||
-    state.sus || state.cognitiveReview || Object.values(state.antiAmyloid??{}).some(Boolean)
+    state.sus || state.cognitiveReview || Object.values(state.antiAmyloid??{}).some(Boolean) ||
+    clonePriorTrials(state.priorTrials).size
   );
 }
 
@@ -66,6 +74,8 @@ function serializeScenarioState(state,{drug='',tab=''}={}) {
     if(selected.length) params.set(key,selected.join(','));
   }
   if(snapshot.sus) params.set('sus','1');
+  const tried=allowedValues([...snapshot.priorTrials],knownIds(drugs)).sort();
+  if(tried.length) params.set('tried',tried.join(','));
   if(snapshot.cognitiveReview && cognitiveReviewChoices.some(([id])=>id===snapshot.cognitiveReview)) params.set('revisao',snapshot.cognitiveReview);
   for(const key of SCENARIO_AMYLOID_KEYS) {
     const value=snapshot.antiAmyloid[key];
@@ -92,6 +102,7 @@ function parseScenarioSearch(search) {
   state.risks=new Set(allowedValues(split('riscos'),knownIds(risks)));
   state.safety=new Set(allowedValues(split('seguranca'),knownIds(safety)));
   state.sus=params.get('sus')==='1';
+  state.priorTrials=new Set(allowedValues(split('tried'),knownIds(drugs)));
   const review=params.get('revisao')??'';
   if(cognitiveReviewChoices.some(([id])=>id===review)) state.cognitiveReview=review;
   for(const key of SCENARIO_AMYLOID_KEYS) {
@@ -137,6 +148,9 @@ function scenarioContextParts(state) {
     if(label) parts.push(['Anticolinesterásico',label]);
   }
   if(snapshot.sus) parts.push(['Acesso','Priorizar SUS em empates']);
+  const tentativas=(typeof priorTrialList==='function'?priorTrialList(snapshot):[...snapshot.priorTrials].sort())
+    .map(id=>drugs[id]?.name??id).filter(Boolean);
+  if(tentativas.length) parts.push(['Tentativas prévias',tentativas.join(', ')]);
   return parts;
 }
 
@@ -245,6 +259,15 @@ function buildClinicalSummary(state,plan) {
     for(const item of resolved.options) {
       options.push({
         name:drugs[item.id]?.name??item.id,
+        rationale:optionRationale(item),
+        attention:optionAttention(item),
+      });
+    }
+  }
+  if(resolved?.rescue?.length) {
+    for(const item of resolved.rescue) {
+      options.push({
+        name:`${drugs[item.id]?.name??item.id} (${item.badge??'Após tentativas prévias'})`,
         rationale:optionRationale(item),
         attention:optionAttention(item),
       });

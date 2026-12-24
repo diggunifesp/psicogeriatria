@@ -56,6 +56,7 @@
 <script src="radar.js" defer></script>
 <script src="clinical-profiles-data.js" defer></script>
 <script src="clinical-profiles.js" defer></script>
+<script src="prior-trials.js" defer></script>
 <script src="scenario-state.js" defer></script>
 <script src="scales-data.js" defer></script>
 <script src="interactions-data.js" defer></script>
@@ -114,6 +115,16 @@
           <fieldset class="safety-field"><legend>Contexto de segurança</legend><div id="checks"></div></fieldset>
           <label class="toggle-line"><input id="prefer-sus" type="checkbox" name="sus"><span>Priorizar acesso no SUS em empates</span></label>
         </form>
+        <details id="prior-trials" class="prior-trials">
+          <summary>Tentativas prévias <span id="prior-trials-count" class="prior-trials-count" hidden></span></summary>
+          <div class="prior-trials-body">
+            <label for="prior-trial-search">Buscar medicamento já usado</label>
+            <input id="prior-trial-search" type="search" placeholder="Ex. sertralina, ISRS…" autocomplete="off">
+            <div id="prior-trial-quick" class="chips prior-trial-quick" aria-label="Atalhos de tentativas prévias"></div>
+            <div id="prior-trial-results" class="prior-trial-results" hidden></div>
+            <div id="prior-trial-selected" class="prior-trial-selected" aria-live="polite"></div>
+          </div>
+        </details>
       </aside>
       <div class="results" id="results"></div>
     </div>
