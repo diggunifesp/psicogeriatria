@@ -5,6 +5,7 @@ const DEPRESCRIBING_SOURCES = [
   ['AGS · Critérios de Beers 2023','https://pmc.ncbi.nlm.nih.gov/articles/PMC12478568/'],
   ['Pottie et al. · Desprescrição de agonistas benzodiazepínicos','https://pmc.ncbi.nlm.nih.gov/articles/PMC5951648/'],
   ['Bjerre et al. · Desprescrição de antipsicóticos em BPSD','https://pubmed.ncbi.nlm.nih.gov/29358245/'],
+  ['Psychiatrienet · suspensão de antidepressivos','https://www.psychiatrienet.nl/switchtabel/show?id=SwitchAntidepressants'],
 ];
 
 const DEPRESCRIBING_GUIDES = [
@@ -97,16 +98,22 @@ const DEPRESCRIBING_GUIDES = [
   },
   {
     id:'antidepressant',
-    title:'Antidepressivos (ISRS, IRSN e tricíclicos)',
+    title:'Antidepressivos (ISRS, IRSN, tricíclicos e outros)',
     short:'Antidepressivos',
-    summary:'Redução gradual, com desmame mais lento e hiperbólico nas doses finais. Paroxetina e venlafaxina/desvenlafaxina têm alto risco de retirada; a fluoxetina, pela meia-vida longa, costuma ter risco menor.',
+    summary:'Redução gradual, com desmame mais lento e hiperbólico nas doses finais. Paroxetina, venlafaxina/desvenlafaxina e duloxetina têm alto risco de retirada; a fluoxetina, pela meia-vida longa, costuma ter risco menor. A agomelatina pode ser interrompida sem desmame obrigatório, com seguimento para recaída.',
     drugs:[
       {id:'paroxetine',name:'Paroxetina',unit:'mg',typical:20,steps:[20,15,10,7.5,5,2.5,0],highRisk:true},
       {id:'venlafaxine',name:'Venlafaxina',unit:'mg',typical:75,steps:[75,37.5,25,12.5,0],highRisk:true},
       {id:'desvenlafaxine',name:'Desvenlafaxina',unit:'mg',typical:50,steps:[50,25,12.5,0],highRisk:true},
+      {id:'duloxetine',name:'Duloxetina',unit:'mg',typical:60,steps:[60,30,0],highRisk:true,preferSteps:true,note:'Em idosos, o roteiro prático parte de 60 mg/dia, reduz para 30 mg/dia e só então suspende. A etapa final pede cuidado com tontura, zaps, náusea e outros sintomas de retirada.'},
       {id:'sertraline',name:'Sertralina',unit:'mg',typical:50,steps:[50,37.5,25,12.5,0]},
       {id:'escitalopram',name:'Escitalopram',unit:'mg',typical:10,steps:[10,7.5,5,2.5,0]},
+      {id:'citalopram',name:'Citalopram',unit:'mg',typical:20,steps:[20,15,10,5,0],preferSteps:true,note:'Reduzir de forma escalonada a partir de 20 mg/dia. Em idosos, conferir QT, sódio e apresentações disponíveis antes de cada etapa.'},
       {id:'fluoxetine',name:'Fluoxetina',unit:'mg',typical:20,steps:[20,10,0],lowRisk:true},
+      {id:'mirtazapine',name:'Mirtazapina',unit:'mg',typical:30,steps:[30,22.5,15,7.5,0],preferSteps:true,note:'As apresentações de 15 mg permitem etapas intermediárias. Vigiar retorno da insônia, alteração do apetite e sedação residual durante o desmame.'},
+      {id:'bupropion',name:'Bupropiona',unit:'mg',typical:150,steps:[150,0],preferSteps:true,note:'As apresentações brasileiras de liberação prolongada são 150 e 300 mg e em geral não devem ser partidas. Em 300 mg/dia, reduzir para 150 mg/dia e depois suspender.'},
+      {id:'trazodone',name:'Trazodona',unit:'mg',typical:100,steps:[100,75,50,25,0],preferSteps:true,note:'Reduzir de forma gradual, sobretudo quando a trazodona vinha sendo usada para sono. Vigiar rebote de insônia, ortostase e quedas.'},
+      {id:'agomelatine',name:'Agomelatina',unit:'mg',typical:25,steps:[25,0],lowRisk:true,preferSteps:true,directDiscontinue:true,note:'O Psychiatrienet permite interromper a agomelatina sem desmame obrigatório. Mantenha seguimento clínico para recaída e continue a monitorização hepática conforme a bula até a suspensão.'},
       {id:'amitriptyline',name:'Amitriptilina',unit:'mg',typical:25,steps:[25,20,15,10,5,0]},
       {id:'nortriptyline',name:'Nortriptilina',unit:'mg',typical:25,steps:[25,20,10,5,0]},
     ],
@@ -118,8 +125,11 @@ const DEPRESCRIBING_GUIDES = [
     ],
     taper:[
       'Reduzir cerca de 25% da dose a cada 1–4 semanas, com intervalos maiores em uso prolongado ou retirada prévia difícil.',
-      'Paroxetina, venlafaxina e desvenlafaxina: ritmo mais lento, às vezes 10% ou menos nas etapas finais; evitar saltos grandes.',
+      'Paroxetina, venlafaxina, desvenlafaxina e duloxetina: ritmo mais lento, às vezes 10% ou menos nas etapas finais; evitar saltos grandes.',
+      'Duloxetina: em idosos, um esquema prático a partir de 60 mg/dia é reduzir para 30 mg/dia e só então suspender, com cuidado especial na etapa final.',
       'Fluoxetina: a meia-vida longa permite reduções mais espaçadas; ainda assim, não suspender de um dia para o outro após uso crônico.',
+      'Agomelatina: o Psychiatrienet permite suspensão direta, sem desmame obrigatório. Mantenha seguimento clínico para recaída.',
+      'Bupropiona: usar as apresentações XL/SR de 150 e 300 mg sem partir o comprimido; em 300 mg/dia, passar por 150 mg/dia antes de suspender.',
       'Nas doses finais, preferir redução hiperbólica (decrementos menores) porque a ocupação do transportador cai de forma não linear.',
       'Tricíclicos: reduzir gradualmente para evitar rebote colinérgico, insônia e sintomas gripais.',
       'Reavaliar a cada 1–2 semanas nas primeiras etapas e após cada redução.',
@@ -257,25 +267,21 @@ function generateTaperSchedule({guideId,drugId,startDose,unit}={}) {
   if(!guide || !drug || !(dose>0) || !Number.isFinite(dose)) {
     return {ok:false,guide,drug,steps:[],warning:DEPRESCRIBING_DISCLAIMER,error:'Informe a classe, o fármaco e uma dose inicial maior que zero.'};
   }
-  const percents=[...guide.percents];
-  if(drug.highRisk && !percents.includes(12.5)) percents.splice(-1,0,12.5);
-  if(drug.lowRisk) {
-    percents.length=0;
-    percents.push(100,50,0);
-  }
   const interval=guide.intervalWeeks;
-  const steps=percents.map((percent,index)=>{
+  const planned=plannedTaperDoses(guide,drug,dose);
+  const steps=planned.doses.map((current,index)=>{
     const week=index*interval;
-    const current=percent===0?0:roundTaperDose(dose*percent/100);
+    const percent=current===0?0:Math.round((current/dose)*1000)/10;
+    const last=index===planned.doses.length-1;
     const lastThird=guide.slowLastThird && percent>0 && percent<=25;
     return {
       index:index+1,
       week,
-      weekLabel:index===0?'Semana 0 · dose atual':percent===0?`Semana ${week} · suspensão`:`Semanas ${week}–${week+interval-1}`,
-      percent,
+      weekLabel:index===0?'Semana 0 · dose atual':planned.direct?'Suspensão direta':last?`Semana ${week} · suspensão`:`Semanas ${week}–${week+interval-1}`,
+      percent:index===0?100:percent,
       dose:current,
       doseLabel:formatTaperDose(current,unit||drug.unit),
-      note:index===0?'Registrar indicação, alvo e sintomas basais.':percent===0?'Suspender somente se as etapas finais foram bem toleradas.':lastThird?'Terço final: manter o ritmo lento e só avançar se a etapa atual estiver estável.':'Manter a etapa por pelo menos o intervalo previsto antes de nova redução.',
+      note:index===0?'Registrar indicação, alvo e sintomas basais.':planned.direct?(drug.note||'Suspender e manter seguimento clínico para recaída.'):last?'Suspender somente se as etapas finais foram bem toleradas.':lastThird?'Terço final: manter o ritmo lento e só avançar se a etapa atual estiver estável.':'Manter a etapa por pelo menos o intervalo previsto antes de nova redução.',
     };
   });
   return {
@@ -289,6 +295,34 @@ function generateTaperSchedule({guideId,drugId,startDose,unit}={}) {
     warning:DEPRESCRIBING_DISCLAIMER,
     highRisk:Boolean(drug.highRisk),
     lowRisk:Boolean(drug.lowRisk),
+    direct:Boolean(planned.direct),
+    note:drug.note||'',
+  };
+}
+
+function plannedTaperDoses(guide, drug, dose) {
+  if(drug.directDiscontinue) return {direct:true,doses:[dose,0]};
+  if(drug.preferSteps && Array.isArray(drug.steps) && drug.steps.length>=2) {
+    const typical=Number(drug.typical)||drug.steps[0];
+    let doses=drug.steps.map(step=>step===0?0:roundTaperDose(step*(dose/typical)));
+    if(drug.id==='bupropion' && dose>150 && !doses.includes(150)) doses=[dose,150,0];
+    const unique=[];
+    for(const item of doses) {
+      if(!unique.length || unique[unique.length-1]!==item) unique.push(item);
+    }
+    if(unique[0]!==dose) unique.unshift(dose);
+    if(unique.at(-1)!==0) unique.push(0);
+    return {direct:Boolean(drug.directDiscontinue),doses:unique};
+  }
+  const percents=[...guide.percents];
+  if(drug.highRisk && !percents.includes(12.5)) percents.splice(-1,0,12.5);
+  if(drug.lowRisk) {
+    percents.length=0;
+    percents.push(100,50,0);
+  }
+  return {
+    direct:false,
+    doses:percents.map(percent=>percent===0?0:roundTaperDose(dose*percent/100)),
   };
 }
 
@@ -304,7 +338,7 @@ function deprescribingPlanSummary({guideId,drugId,startDose}={}) {
   if(schedule.ok) {
     lines.push(`Fármaco: ${schedule.drug.name}`, `Dose inicial informada: ${formatTaperDose(schedule.startDose,schedule.unit)}`, '');
     lines.push('Cronograma ilustrativo:');
-    schedule.steps.forEach(step=>lines.push(`- ${step.weekLabel}: ${step.doseLabel} (${step.percent}%)`));
+    schedule.steps.forEach(step=>lines.push(schedule.direct?`- ${step.weekLabel}: ${step.doseLabel}`:`- ${step.weekLabel}: ${step.doseLabel} (${step.percent}%)`));
     lines.push('');
   }
   lines.push('Quando considerar desprescrição:');
@@ -317,7 +351,7 @@ function deprescribingPlanSummary({guideId,drugId,startDose}={}) {
   });
   lines.push('', 'Monitoramento e sinais de alerta:');
   guide.monitor.forEach(item=>lines.push(`- ${item}`));
-  lines.push('', 'Fontes: deprescribing.org; Critérios de Beers (AGS); STOPP/START; Maudsley Deprescribing Guidelines.');
+  lines.push('', 'Fontes: deprescribing.org; Critérios de Beers (AGS); STOPP/START; Maudsley Deprescribing Guidelines; Psychiatrienet.');
   lines.push(DEPRESCRIBING_DISCLAIMER);
   return lines.join('\n').trim()+'\n';
 }

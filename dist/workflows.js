@@ -37,34 +37,47 @@ function refreshAssociationContext() {
 }
 
 function setSwitchMode(mode,from='',operation='switch') {
-  const selected=Object.hasOwn(switchGuideModes,mode)?mode:'antidepressant';
-  const meta=switchGuideModes[selected];
-  const single=selected==='antidepressant' && operation==='stop';
-  const step=single?'stop':'switch';
-  const {heading,button}=switchGuideOperations[step];
-  $('switch-mode').value=selected;
-  $('switch-operation').value=step;
-  $('switch-operations').hidden=selected!=='antidepressant';
-  for(const button of document.querySelectorAll('[data-switch-mode],[data-switch-operation]')) {
-    const active=button.dataset.switchMode===selected || button.dataset.switchOperation===step;
-    button.classList.toggle('is-active',active);
-    button.setAttribute('aria-pressed',String(active));
+  const selected=typeof switchGuideModeFallback==='function'?switchGuideModeFallback(mode,from):(Object.hasOwn(switchGuideModes,mode)?mode:'antidepressant');
+  const meta=switchGuideModes[selected]??switchGuideModes.antidepressant;
+  const {heading,button,prompt}=switchGuideOperations.switch;
+  if($('switch-mode')) $('switch-mode').value=selected;
+  if($('switch-operation')) $('switch-operation').value='switch';
+  for(const item of document.querySelectorAll('[data-switch-mode]')) {
+    const active=item.dataset.switchMode===selected;
+    item.classList.toggle('is-active',active);
+    item.setAttribute('aria-pressed',String(active));
   }
-  $('switch-heading').textContent=meta.heading??heading;
-  $('switch-hint').textContent=meta.hint;
-  $('switch-hint').hidden=single;
-  $('switch-submit').textContent=button;
-  $('switch-fields').classList.toggle('single',single);
-  $('switch-arrow').hidden=single;
+  if($('switch-heading')) $('switch-heading').textContent=meta.heading??heading;
+  if($('switch-hint')) {
+    $('switch-hint').textContent=meta.hint??prompt;
+    $('switch-hint').hidden=false;
+  }
+  if($('switch-submit')) $('switch-submit').textContent=button;
+  $('switch-fields')?.classList.remove('single');
+  if($('switch-arrow')) $('switch-arrow').hidden=false;
 
-  const choices=switchGuideChoice(single?psychiatrienetAntidepressants:switchGuideCatalog[selected]);
-  $('switch-from-label').textContent=single?'Antidepressivo a suspender':meta.from;
-  $('switch-to-label').textContent=meta.to;
-  $('switch-to-field').hidden=single;
-  $('switch-to').disabled=single;
-  $('switch-from').innerHTML=dropdown(choices,'Selecione',from);
-  $('switch-to').innerHTML=dropdown(choices,'Selecione','');
+  const catalog=switchGuideCatalog[selected]??switchGuideCatalog.antidepressant;
+  const choices=switchGuideChoice(catalog);
+  const selectedFrom=catalog.includes(from)?from:'';
+  if($('switch-from-label')) $('switch-from-label').textContent=meta.from;
+  if($('switch-to-label')) $('switch-to-label').textContent=meta.to;
+  if($('switch-to-field')) $('switch-to-field').hidden=false;
+  if($('switch-to')) $('switch-to').disabled=false;
+  if($('switch-from')) $('switch-from').innerHTML=dropdown(choices,'Selecione',selectedFrom);
+  if($('switch-to')) $('switch-to').innerHTML=dropdown(choices,'Selecione','');
   renderSwitch();
+}
+
+function switchDeprescribingGuideId() {
+  const mode=$('switch-mode')?.value;
+  return mode==='antipsychotic'?'antipsychotic':'antidepressant';
+}
+
+function openSwitchDeprescribing() {
+  const guideId=switchDeprescribingGuideId();
+  const from=$('switch-from')?.value??'';
+  if(typeof openDeprescribingGuide==='function') openDeprescribingGuide(guideId,from);
+  else location.hash='desprescricao';
 }
 
 const regimenLimit=6;
@@ -93,10 +106,10 @@ function workflowBanner(title,text,kind='info') {
 
 function renderSwitch() {
   const form=new FormData($('switch-form'));
-  const mode=form.get('mode'), step=form.get('operation');
-  const plan=switchGuidePlan(mode,step,form.get('from'),form.get('to'));
+  const mode=typeof switchGuideModeFallback==='function'?switchGuideModeFallback(form.get('mode'),form.get('from')):form.get('mode');
+  const plan=switchGuidePlan(mode,'switch',form.get('from'),form.get('to'));
   if(!plan){
-    const prompt=switchGuideModes[mode]?.prompt??switchGuideOperations[step]?.prompt??switchGuideOperations.switch.prompt;
+    const prompt=switchGuideModes[mode]?.prompt??switchGuideOperations.switch.prompt;
     $('switch-result').innerHTML=`<section class="panel empty">${prompt}</section>`;
     return;
   }
@@ -120,6 +133,20 @@ function renderSwitch() {
   const guidance=plan.referenceOnly?`<details class="switch-guide-reference-only"><summary>Roteiro do Psychiatrienet para conferência</summary>${actions}${cautions}</details>`:actions+cautions;
   $('switch-result').innerHTML=`<section class="panel switch-guide-card ${plan.kind}"><header class="switch-guide-header">${plan.eyebrow?`<span class="eyebrow">${escapeHTML(plan.eyebrow)}</span>`:''}<h2>${escapeHTML(plan.title)}</h2></header>${message}${notice}${guidance}${groups}${reference}${safetyRefs}${note}</section>`;
 }
+function associationPairGuidanceHTML(items) {
+  if(!items?.length) return '';
+  return items.map(item=>{
+    const sections=[
+      item.discouraged?['Associação desaconselhada',['O Psychiatrienet desaconselha manter este par fora de uma sobreposição breve, como durante uma troca.']]:[],
+      item.adjust?.length?['Ajuste de dose',item.adjust]:[],
+      item.add?.length?['Introdução',item.add]:[],
+      item.monitor?.length?['Monitorização',item.monitor]:[],
+      item.caution?.length?['Cuidados do par',item.caution]:[],
+    ].filter(section=>section.length);
+    return `<aside class="association-pair-guidance"><strong>Ajuste e monitoramento do par · Psychiatrienet</strong><p>${escapeHTML(item.title)}</p>${sections.map(([title,lines])=>`<h3>${escapeHTML(title)}</h3><ul>${lines.map(text=>`<li>${escapeHTML(text)}</li>`).join('')}</ul>`).join('')}${item.url?`<p class="hint"><a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer">Roteiro original no Psychiatrienet</a></p>`:''}</aside>`;
+  }).join('');
+}
+
 function renderCombination() {
   const f=new FormData($('combo-form'));
   const flags=new Set(f.getAll('vulnerability'));
@@ -145,13 +172,15 @@ function renderCombination() {
     <dl><div class="association-sus-detail"><dt>Acesso de ${escapeHTML(drugs[card.id].name)} pelo SUS</dt><dd>${escapeHTML(card.access.detail)}</dd></div><div><dt>O que pode agregar</dt><dd>${escapeHTML(card.gain)}</dd></div><div><dt>Cuidados e efeitos adversos</dt><dd>${escapeHTML(card.risk)}</dd></div>
     <div><dt>O que monitorar</dt><dd>${escapeHTML(card.monitor)}</dd></div><div><dt>Quando reavaliar</dt><dd>${escapeHTML(card.review)}</dd></div></dl>
     ${card.warnings.length?`<aside class="association-warnings"><strong>Para o perfil informado</strong><ul>${card.warnings.map(text=>`<li>${escapeHTML(text)}</li>`).join('')}</ul></aside>`:''}
+    ${associationPairGuidanceHTML(card.pairGuidance)}
     <footer><button class="button outline" type="button" data-drug="${card.id}">Ficha de ${escapeHTML(drugs[card.id].name)}</button>
     <details class="association-references"><summary>Referências</summary>${sourceLinks([...card.refs,...card.access.refs])}</details></footer></article>`).join('');
   const exclusions=plan.excluded.length?`<details class="panel association-exclusions"><summary>Por que algumas opções foram afastadas?</summary><ul>${plan.excluded.map(([id,reason])=>`<li><strong>${escapeHTML(drugs[id].name)}</strong> · ${escapeHTML(reason)}</li>`).join('')}</ul></details>`:'';
   const alerts=plan.alerts.length?`<section class="panel association-alerts"><h2>Cuidados com o esquema em uso</h2>${plan.alerts.map(item=>workflowBanner('Atenção',escapeHTML(item.text),item.kind)).join('')}</section>`:'';
+  const regimenPairs=plan.regimenPairGuidance?.length?`<section class="panel association-pair-block">${associationPairGuidanceHTML(plan.regimenPairGuidance)}</section>`:'';
   const refs=!plan.options.length&&plan.refs.length?`<details class="panel association-exclusions"><summary>Referências para este cenário</summary>${sourceLinks(plan.refs)}</details>`:'';
   const scope=plan.options.length?'<p class="association-result-note">A ordem não é um ranking de eficácia. A seleção usa os pares e riscos cadastrados, sem substituir a revisão completa das interações ou definir uma prescrição.</p>':'';
-  $('combo-result').innerHTML=banner+alerts+actions+exclusions+refs+scope;
+  $('combo-result').innerHTML=banner+alerts+regimenPairs+actions+exclusions+refs+scope;
 }
 
 function clearSwitch() {
@@ -162,7 +191,7 @@ function useClinicalScenario(key) {
   const contextMap={depression:state.subtype==='psychotic'?'psychoticDepression':'unipolar',anxiety:'anxiety',sleep:'insomnia',bpsd:'bpsd',bipolar:{depressed:'bipolar1',depressed2:'bipolar2',mania:'mania',maintenance:'maintenance'}[state.subtype]};
   const form=$(key+'-form');
   if(key==='switch') {
-    const mode=state.condition==='bpsd'?'antipsychotic':state.condition==='bipolar'&&state.subtype==='maintenance'?'mood':state.condition==='bipolar'?'antipsychotic':'antidepressant';
+    const mode=state.condition==='bpsd'||state.condition==='bipolar'?'antipsychotic':'antidepressant';
     setSwitchMode(mode);
     return;
   }
@@ -204,10 +233,13 @@ $('combo-form').addEventListener('submit',(event)=>{
 });
 
 document.addEventListener('click',(event)=>{
-  const btn=event.target.closest('[data-add-drug],[data-remove-drug],[data-import-case],[data-switch-drug],[data-assoc-drug],[data-switch-mode],[data-switch-operation]');
+  const btn=event.target.closest('[data-add-drug],[data-remove-drug],[data-import-case],[data-switch-drug],[data-assoc-drug],[data-switch-mode],[data-switch-deprescribing]');
   if(!btn) return;
   if(btn.dataset.switchMode && btn.dataset.switchMode!==$('switch-mode').value) setSwitchMode(btn.dataset.switchMode);
-  if(btn.dataset.switchOperation && btn.dataset.switchOperation!==$('switch-operation').value) setSwitchMode('antidepressant','',btn.dataset.switchOperation);
+  if(btn.hasAttribute('data-switch-deprescribing')) {
+    openSwitchDeprescribing();
+    return;
+  }
   if(btn.dataset.addDrug) addRegimenDrug(btn.dataset.addDrug,'',true);
   if(btn.dataset.removeDrug) {
     const key=btn.dataset.removeDrug;

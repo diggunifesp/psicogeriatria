@@ -5,11 +5,11 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const site = vm.createContext();
-for(const name of ['data','formulary','clinical-catalog','clinical-safety','syndromes','cognitive','clinical','monitoring','transitions','associations']) {
+for(const name of ['data','formulary','clinical-catalog','clinical-safety','syndromes','cognitive','clinical','monitoring','transitions','psychiatrienet','psychiatrienet-combinations','associations']) {
   vm.runInContext(readFileSync(path.join(__dirname,'../dist',name+'.js'),'utf8'),site,{filename:name+'.js'});
 }
-const {associationPlan,associationBaseIds,associationContexts,associationSusAccess,clinicalPlan,interactionFindings,drugs,sources,risks,safety} =
-  vm.runInContext('({associationPlan,associationBaseIds,associationContexts,associationSusAccess,clinicalPlan,interactionFindings,drugs,sources,risks,safety})',site);
+const {associationPlan,associationBaseIds,associationContexts,associationSusAccess,associationPairGuidance,associationOptionPairGuidance,associationRegimenPairGuidance,clinicalPlan,interactionFindings,drugs,sources,risks,safety} =
+  vm.runInContext('({associationPlan,associationBaseIds,associationContexts,associationSusAccess,associationPairGuidance,associationOptionPairGuidance,associationRegimenPairGuidance,clinicalPlan,interactionFindings,drugs,sources,risks,safety})',site);
 
 function plan(overrides={}) {
   return associationPlan({
@@ -187,5 +187,32 @@ test('delirium screening is removed while adverse effects and clinical combinati
   assert.doesNotMatch(JSON.stringify(interactionFindings(['quetiapine','mirtazapine'])),/del[ií]rium/i);
   assert.match(drugs.imipramine.adverse,/delirium/i);
   assert.match(drugs.zopiclone.adverse,/delirium/i);
+});
+
+test('Psychiatrienet pair guidance is attached to matching association pairs in both directions',()=>{
+  const addLamotrigine=associationPairGuidance('valproate','lamotrigine');
+  assert.match(addLamotrigine.add.join(' '),/titular muito lentamente/);
+  assert.match(addLamotrigine.monitor.join(' '),/Após 1 semana.*Dosar valproato/);
+  const addValproate=associationPairGuidance('lamotrigine','valproate');
+  assert.match(addValproate.adjust.join(' '),/Reduzir a lamotrigina para 50%/);
+  const carbamazepineQuetiapine=associationPairGuidance('carbamazepine','quetiapine');
+  assert.match(carbamazepineQuetiapine.caution.join(' '),/reduzir a concentração de quetiapina/);
+  const reverse=associationPairGuidance('quetiapine','carbamazepine');
+  assert.match(reverse.caution.join(' '),/quetiapina/);
+  const lithiumAntipsychotic=associationPairGuidance('lithium','quetiapine');
+  assert.ok(lithiumAntipsychotic.caution.some(text=>/lítio|sonolência|extrapiramidais/i.test(text)));
+  assert.equal(associationPairGuidance('sertraline','aripiprazole'),null);
+
+  const mania=plan({context:'mania',base:'lithium',stage:'severe'});
+  const quetiapine=mania.options.find(option=>option.id==='quetiapine');
+  assert.ok(quetiapine.pairGuidance.length);
+  assert.equal(quetiapine.pairGuidance[0].title,'Carbonato de lítio + Quetiapina');
+  const withCarbamazepine=associationOptionPairGuidance('lithium','quetiapine',['carbamazepine']);
+  assert.equal(withCarbamazepine.length,2);
+  assert.deepEqual(Array.from(withCarbamazepine,item=>item.title).sort(),['Carbamazepina + Quetiapina','Carbonato de lítio + Quetiapina']);
+  const regimen=associationRegimenPairGuidance(['valproate','lamotrigine']);
+  assert.equal(regimen.length,1);
+  const duplicateSafe=associationRegimenPairGuidance(['lithium','lithium','quetiapine']);
+  assert.equal(duplicateSafe.length,1);
 });
 

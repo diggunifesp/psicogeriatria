@@ -1,28 +1,27 @@
 const switchGuideModes = {
   antidepressant:{
     eyebrow:'TROCA DE ANTIDEPRESSIVOS', from:'Antidepressivo atual', to:'Antidepressivo de destino',
-    hint:'Escolha entre trocar e suspender um antidepressivo.', table:'psyNetAd',
+    hint:'Escolha o medicamento atual e o de destino.', table:'psyNetAd',
   },
   antipsychotic:{
     eyebrow:'TROCA DE ANTIPSICÓTICOS', from:'Antipsicótico atual', to:'Antipsicótico de destino',
-    hint:'Consulte trocas entre formulações orais.', table:'psyNetAP',
-  },
-  mood:{
-    eyebrow:'COMBINAÇÃO DE ESTABILIZADORES DE HUMOR', from:'Tratamento atual', to:'Medicamento a adicionar',
-    heading:'Escolha a combinação', prompt:'Selecione o tratamento atual e o medicamento a adicionar.',
-    hint:'Selecione primeiro o medicamento que já está em uso.', table:'psyNetMood',
+    hint:'Escolha o medicamento atual e o de destino.', table:'psyNetAP',
   },
 };
 
 const switchGuideOperations = {
   switch:{heading:'Escolha o par', button:'Ver orientação', prompt:'Selecione o medicamento atual e o de destino.'},
-  stop:{heading:'Escolha o antidepressivo', button:'Ver orientação de suspensão', prompt:'Selecione o antidepressivo a suspender.'},
 };
 
 const switchGuideCatalog = {
   antidepressant:[...psychiatrienetAntidepressants,'desvenlafaxine'],
   antipsychotic:[...Object.keys(psychiatrienetAntipsychotics),'chlorpromazine','levomepromazine'],
-  mood:[...Object.keys(psychiatrienetMood),'oxcarbazepine'],
+};
+
+const switchGuideModeFallback = (mode, from='') => {
+  if(Object.hasOwn(switchGuideCatalog, mode)) return mode;
+  if(from && switchGuideCatalog.antipsychotic.includes(from)) return 'antipsychotic';
+  return 'antidepressant';
 };
 
 const switchGuideAdditionalNames = {topiramate:'Topiramato'};
@@ -170,86 +169,33 @@ function desvenlafaxineSwitchReview(protocol,from,to) {
   };
 }
 
-function moodCombinationReview(protocol, from, to) {
-  const actions=[];
-  const cautions=[...(protocol.caution??[])];
-  const refs=[];
-  const selected=[from,to];
-  const notices=[];
-  let kind='info';
-
-  if(protocol.discouraged) {
-    actions.push(guideAction('alert','Associação desaconselhada',[
-      'O Psychiatrienet desaconselha a associação destes dois antipsicóticos.',
-      'O NICE orienta reservar a sobreposição para períodos breves, como durante uma troca.',
-    ]));
-    refs.push('niceBip');
-    kind='warn';
-  } else {
-    if(protocol.adjust) actions.push(guideAction('adjust','Rever '+switchGuideName(from),protocol.adjust));
-    if(protocol.add) actions.push(guideAction('start','Adicionar '+switchGuideName(to),protocol.add));
-    else notices.push('O Psychiatrienet apresenta os cuidados abaixo sem indicar uma dose inicial para '+switchGuideName(to).toLowerCase()+'.');
-    if(protocol.monitor) actions.push(guideAction('monitor','Monitorização',protocol.monitor));
-  }
-
-  const otherIndications=selected.filter(id=>id==='gabapentin'||id==='topiramate');
-  if(otherIndications.length) {
-    const names=otherIndications.map(id=>switchGuideName(id).toLowerCase()).join(' e ');
-    notices.unshift('O NICE desaconselha '+names+' como tratamento do transtorno bipolar. Consulte este par quando houver outra indicação clínica.');
-    refs.push('niceBip');
-  }
-  if(selected.includes('valproate') && selected.includes('lamotrigine')) {
-    refs.push('doseLamotrigineBrazil');
-    kind='warn';
-  }
-  if(selected.includes('valproate') && selected.includes('topiramate')) {
-    notices.push('A bula brasileira do divalproato alerta para hiperamonemia, encefalopatia e hipotermia com topiramato. Se houver letargia, vômitos, alteração do estado mental ou hipotermia, avalie a amônia.');
-    refs.push('doseDepakoteBrazil');
-    kind='warn';
-  }
-
-  return {actions,cautions,notice:notices.join(' '),refs,kind,reviewedOn:'18/11/2026'};
-}
-
 function switchGuidePlan(mode, operation, from, to) {
-  const catalog=switchGuideCatalog[mode];
-  if(!catalog || !Object.hasOwn(switchGuideOperations,operation)) return null;
-  if(operation!=='switch' && mode!=='antidepressant') return null;
-
-  const isPair=operation==='switch';
-  if(!catalog.includes(from) || (isPair && !catalog.includes(to))) return null;
-  if(isPair && from===to) {
+  const selectedMode=switchGuideModeFallback(mode, from);
+  const catalog=switchGuideCatalog[selectedMode];
+  if(!catalog) return null;
+  if(operation && operation!=='switch') return null;
+  if(!catalog.includes(from) || !catalog.includes(to)) return null;
+  if(from===to) {
     return {title:'Escolha medicamentos diferentes',kind:'warn',message:'Selecione outro medicamento para consultar a orientação.'};
   }
 
-  const title=isPair
-    ? switchGuideName(from)+(mode==='mood'?' + ':' → ')+switchGuideName(to)
-    : 'Suspender '+switchGuideName(from);
-  const eyebrow=isPair?switchGuideModes[mode].eyebrow:'SUSPENSÃO DE ANTIDEPRESSIVO';
-  const detail=psychiatrienetDetail(mode,operation,from,to);
-  const isSwitchProtocol=isPair && (mode==='antidepressant'||mode==='antipsychotic');
-  const usesDesvenlafaxine=isPair && (from==='desvenlafaxine'||to==='desvenlafaxine');
+  const title=switchGuideName(from)+' → '+switchGuideName(to);
+  const eyebrow=switchGuideModes[selectedMode].eyebrow;
+  const detail=psychiatrienetDetail(selectedMode,'switch',from,to);
+  const usesDesvenlafaxine=from==='desvenlafaxine'||to==='desvenlafaxine';
   if(!detail) {
     if(usesDesvenlafaxine) {
       return {title,eyebrow,...desvenlafaxineSwitchReview(null,from,to)};
     }
     return {
-      title,eyebrow,kind:'warn',table:switchGuideModes[mode].table,
-      message:isPair?'O Psychiatrienet não traz um roteiro para esse par.':'O Psychiatrienet não traz um roteiro de suspensão para este medicamento.',
+      title,eyebrow,kind:'warn',table:switchGuideModes[selectedMode].table,
+      message:'O Psychiatrienet não traz um roteiro para esse par.',
     };
   }
 
-  let review;
-  if(mode==='mood') {
-    const protocol=psychiatrienetCombinations[detail];
-    if(protocol) review=moodCombinationReview(protocol,from,to);
-  } else if(isSwitchProtocol) {
-    const protocol=psychiatrienetSwitches[detail];
-    if(protocol) review=usesDesvenlafaxine?desvenlafaxineSwitchReview(protocol,from,to):sourceSwitchReview(protocol,from,to,detail);
-  } else {
-    review=psychiatrienetReviews[detail];
-  }
-  const groups=mode==='antipsychotic'?[...new Set([from,to].flatMap(id=>{
+  const protocol=psychiatrienetSwitches[detail];
+  const review=protocol?(usesDesvenlafaxine?desvenlafaxineSwitchReview(protocol,from,to):sourceSwitchReview(protocol,from,to,detail)):null;
+  const groups=selectedMode==='antipsychotic'?[...new Set([from,to].flatMap(id=>{
     const group=psychiatrienetAntipsychoticGroups[id];
     return group?[switchGuideName(id)+' aparece no grupo '+group+' na tabela.']:[];
   }))]:[];

@@ -10,8 +10,8 @@ const site = vm.createContext();
 for(const script of scripts) {
   vm.runInContext(readFileSync(path.join(dist,script+'.js'),'utf8'),site,{filename:script+'.js'});
 }
-const {switchGuidePlan,switchGuideCatalog,switchGuideChoice,switchGuideModeForDrug,psychiatrienetAntidepressants,psychiatrienetSwitches,psychiatrienetCombinations} = vm.runInContext(
-  '({switchGuidePlan,switchGuideCatalog,switchGuideChoice,switchGuideModeForDrug,psychiatrienetAntidepressants,psychiatrienetSwitches,psychiatrienetCombinations})',site,
+const {switchGuidePlan,switchGuideCatalog,switchGuideChoice,switchGuideModeForDrug,switchGuideModeFallback,psychiatrienetSwitches} = vm.runInContext(
+  '({switchGuidePlan,switchGuideCatalog,switchGuideChoice,switchGuideModeForDrug,switchGuideModeFallback,psychiatrienetSwitches})',site,
 );
 const base = 'https://www.psychiatrienet.nl/switchdetail/';
 
@@ -22,8 +22,6 @@ test('protocols retain source and destination in the selected order',()=>{
     ['antipsychotic','quetiapine','aripiprazole','quetiapine-partial-agonist'],
     ['antipsychotic','brexpiprazole','aripiprazole','partial-agonist-partial-agonist'],
     ['antipsychotic','ziprasidone','olanzapine','rest-ap-olanzapine'],
-    ['mood','valproate','lamotrigine','combining-valproic-acid-lamotrigine'],
-    ['mood','lamotrigine','valproate','combining-lamotrigine-valproic-acid'],
   ];
   for(const [mode,from,to,slug] of cases) {
     assert.equal(switchGuidePlan(mode,'switch',from,to).url,base+slug);
@@ -31,9 +29,8 @@ test('protocols retain source and destination in the selected order',()=>{
 });
 
 test('each pair covered by the source displays an orientation',()=>{
-  const expectedCoverage={antidepressant:342,antipsychotic:132,mood:110};
+  const expectedCoverage={antidepressant:342,antipsychotic:132};
   const referenced=new Set();
-  const combinationReferences=new Set();
   for(const [mode,catalog] of Object.entries(switchGuideCatalog)) {
     assert.equal(switchGuideChoice(catalog).length,catalog.length);
     let count = 0;
@@ -56,18 +53,11 @@ test('each pair covered by the source displays an orientation',()=>{
         assert.notEqual(from,to);
         count++;
         const slug = plan.url.slice(base.length);
-        if(mode!=='mood') {
-          referenced.add(slug);
-          assert.ok(psychiatrienetSwitches[slug],pair);
-          assert.equal(plan.actions.length,2,pair);
-          assert.ok(plan.actions.every(item=>item.items.length),pair);
-          assert.equal(plan.message,null,pair);
-        } else {
-          combinationReferences.add(slug);
-          assert.ok(psychiatrienetCombinations[slug],pair);
-          assert.ok(plan.actions.length || plan.cautions.length,pair);
-          assert.equal(plan.message,null,pair);
-        }
+        referenced.add(slug);
+        assert.ok(psychiatrienetSwitches[slug],pair);
+        assert.equal(plan.actions.length,2,pair);
+        assert.ok(plan.actions.every(item=>item.items.length),pair);
+        assert.equal(plan.message,null,pair);
         if(plan.actions.length) assert.match(plan.reviewedOn,/^\d{2}\/\d{2}\/\d{4}$/);
       }
     }
@@ -75,35 +65,21 @@ test('each pair covered by the source displays an orientation',()=>{
   }
   assert.equal(referenced.size,417);
   assert.deepEqual([...referenced].sort(),Object.keys(psychiatrienetSwitches).sort());
-  assert.deepEqual([...combinationReferences].sort(),Object.keys(psychiatrienetCombinations).sort());
 });
 
-test('mood combinations distinguish the medication in use from the drug being added',()=>{
-  const addLamotrigine=switchGuidePlan('mood','switch','valproate','lamotrigine');
-  assert.match(addLamotrigine.actions.find(action=>action.tone==='start').title,/Adicionar Lamotrigina/);
-  assert.match(addLamotrigine.actions.find(action=>action.tone==='monitor').items[0],/Após 1 semana.*Dosar valproato/);
-  const addValproate=switchGuidePlan('mood','switch','lamotrigine','valproate');
-  assert.match(addValproate.actions.find(action=>action.tone==='adjust').items[0],/Reduzir a lamotrigina para 50%/);
-
-  const addCarbamazepine=switchGuidePlan('mood','switch','lamotrigine','carbamazepine');
-  assert.match(addCarbamazepine.actions.find(action=>action.tone==='start').items[0],/200 mg\/dia/);
-  assert.match(addCarbamazepine.actions.find(action=>action.tone==='monitor').items[0],/Após 2 semanas/);
-});
-
-test('combination results preserve cautions, missing guidance and the full source catalogue',()=>{
-  assert.ok(switchGuideChoice(switchGuideCatalog.mood).some(([id,name])=>id==='topiramate'&&name==='Topiramato'));
-  assert.equal(switchGuideModeForDrug('gabapentin'),'mood');
+test('switch catalog no longer exposes mood combinations or standalone suspension',()=>{
+  assert.deepEqual(Object.keys(switchGuideCatalog),['antidepressant','antipsychotic']);
+  assert.equal(switchGuideModeForDrug('gabapentin'),undefined);
   assert.equal(switchGuideModeForDrug('quetiapine'),'antipsychotic');
-  const discouraged=switchGuidePlan('mood','switch','olanzapine','quetiapine');
-  assert.equal(discouraged.actions[0].tone,'alert');
-  assert.ok(discouraged.actions.every(action=>action.tone!=='start'));
-  assert.match(switchGuidePlan('mood','switch','valproate','topiramate').notice,/hiperamonemia/);
-  const unspecified=switchGuidePlan('mood','switch','carbamazepine','lithium');
-  assert.match(unspecified.notice,/sem indicar uma dose inicial/);
-  assert.ok(unspecified.cautions.some(item=>item.includes('neurotoxicidade')));
-  const absent=switchGuidePlan('mood','switch','oxcarbazepine','lithium');
-  assert.match(absent.message,/não traz um roteiro/);
-  assert.ok(!absent.url);
+  assert.equal(switchGuideModeForDrug('lithium'),undefined);
+  assert.equal(switchGuidePlan('mood','switch','valproate','lamotrigine'),null);
+  assert.equal(switchGuidePlan('mood','switch','quetiapine','olanzapine').url,base+'quetiapine-olanzapine');
+  assert.equal(switchGuidePlan('antidepressant','stop','sertraline',null),null);
+  assert.equal(switchGuidePlan('antidepressant','start',null,'sertraline'),null);
+  assert.equal(switchGuidePlan('antipsychotic','stop','quetiapine',null),null);
+  assert.equal(switchGuideModeFallback('mood','lithium'),'antidepressant');
+  assert.equal(switchGuideModeFallback('mood','quetiapine'),'antipsychotic');
+  assert.equal(switchGuideModeFallback('stop'),'antidepressant');
 });
 
 test('preserves the timetable, doses and direction of specific protocols',()=>{
@@ -144,20 +120,4 @@ test('reports verified washout differences without losing access to the source s
   assert.equal(plan.referenceOnly,true);
   assert.match(plan.notice,/mínimo de 7 dias/);
   assert.match(plan.actions[1].items.join(' '),/5 dias/);
-});
-
-test('standalone suspension remains distinct from switching',()=>{
-  for(const id of psychiatrienetAntidepressants) {
-    const stop = switchGuidePlan('antidepressant','stop',id,null);
-    assert.equal(stop.url,base+'stop-'+id);
-    assert.ok(stop.actions.length);
-  }
-  assert.equal(switchGuidePlan('antidepressant','start',null,'sertraline'),null);
-  assert.equal(switchGuidePlan('antipsychotic','stop','quetiapine',null),null);
-  assert.equal(switchGuidePlan('mood','stop','lithium',null),null);
-  assert.equal(switchGuidePlan('antidepressant','switch','sertraline',null),null);
-  const stop = switchGuidePlan('antidepressant','stop','bupropion',null);
-  const change = switchGuidePlan('antidepressant','switch','bupropion','fluoxetine');
-  assert.match(stop.actions[0].items[0],/25%/);
-  assert.match(change.actions[0].items[0],/Dia 1/);
 });

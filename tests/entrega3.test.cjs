@@ -36,7 +36,7 @@ test('Entrega 3 assets, dedicated Interações and Desprescrição tabs, and ser
   assert.equal(existsSync(path.join(dist,'interactions-data.js')),true);
   assert.equal(existsSync(path.join(dist,'deprescribing-data.js')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v14/);
+  assert.match(sw,/psicogeri-v15/);
   assert.match(sw,/\.\/interactions-data\.js/);
   assert.match(sw,/\.\/deprescribing-data\.js/);
   assert.match(sw,/\.\/interactions\.js/);
@@ -190,6 +190,20 @@ test('deprescribing guides are complete, taper simulator is illustrative and pla
   const paroxetine=api.generateTaperSchedule({guideId:'antidepressant',drugId:'paroxetine',startDose:20});
   assert.ok(paroxetine.highRisk);
   assert.ok(paroxetine.steps.some(step=>step.percent===12.5));
+  const antidepressant=api.findDeprescribingGuide('antidepressant');
+  for(const id of ['duloxetine','mirtazapine','citalopram','bupropion','trazodone','agomelatine']) {
+    assert.ok(antidepressant.drugs.some(drug=>drug.id===id),id);
+  }
+  const duloxetine=api.generateTaperSchedule({guideId:'antidepressant',drugId:'duloxetine',startDose:60});
+  assert.deepEqual(Array.from(duloxetine.steps,step=>step.dose),[60,30,0]);
+  assert.equal(duloxetine.highRisk,true);
+  assert.match(duloxetine.note,/60 mg\/dia.*30 mg\/dia/);
+  const agomelatine=api.generateTaperSchedule({guideId:'antidepressant',drugId:'agomelatine',startDose:25});
+  assert.equal(agomelatine.direct,true);
+  assert.deepEqual(Array.from(agomelatine.steps,step=>step.dose),[25,0]);
+  assert.equal(agomelatine.steps.length,2);
+  assert.match(agomelatine.steps[1].weekLabel,/Suspensão direta/);
+  assert.match(api.deprescribingPlanSummary({guideId:'antidepressant',drugId:'agomelatine',startDose:25}),/Suspensão direta: suspensão/);
   const invalid=api.generateTaperSchedule({guideId:'bzd',drugId:'clonazepam',startDose:0});
   assert.equal(invalid.ok,false);
 });

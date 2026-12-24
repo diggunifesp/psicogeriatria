@@ -186,11 +186,93 @@ function associationCandidates({context,base,stage,trials,symptoms,bipolarHistor
   }
   return [];
 }
+const PSYCHIATRIENET_GENERIC_ADD='Iniciar conforme a posologia e a titulação usuais para a indicação.';
+
+function uniqueGuidanceItems(lists) {
+  const seen=new Set();
+  const items=[];
+  for(const list of lists) {
+    for(const item of list??[]) {
+      const text=String(item).trim();
+      if(!text || seen.has(text)) continue;
+      seen.add(text);
+      items.push(text);
+    }
+  }
+  return items;
+}
+
+function psychiatrienetCombinationRecord(fromId, toId) {
+  if(typeof psychiatrienetMood==='undefined' || typeof psychiatrienetCombinations==='undefined') return null;
+  const fromSlug=psychiatrienetMood[fromId];
+  const toSlug=psychiatrienetMood[toId];
+  if(!fromSlug || !toSlug || fromId===toId) return null;
+  return psychiatrienetCombinations['combining-'+fromSlug+'-'+toSlug]??null;
+}
+
+function associationPairGuidance(currentId, addedId) {
+  const primary=psychiatrienetCombinationRecord(currentId, addedId);
+  const reverse=psychiatrienetCombinationRecord(addedId, currentId);
+  if(!primary && !reverse) return null;
+  const records=[primary, reverse].filter(Boolean);
+  const adjust=uniqueGuidanceItems(records.map(item=>item.adjust));
+  const monitor=uniqueGuidanceItems(records.map(item=>item.monitor));
+  const caution=uniqueGuidanceItems(records.map(item=>item.caution));
+  const add=uniqueGuidanceItems(records.map(item=>item.add)).filter(item=>item!==PSYCHIATRIENET_GENERIC_ADD);
+  const discouraged=records.some(item=>item.discouraged);
+  if(!adjust.length && !monitor.length && !caution.length && !add.length && !discouraged) return null;
+  const detail=primary
+    ? 'combining-'+psychiatrienetMood[currentId]+'-'+psychiatrienetMood[addedId]
+    : 'combining-'+psychiatrienetMood[addedId]+'-'+psychiatrienetMood[currentId];
+  const baseUrl=typeof psychiatrienetDetailBase==='string'?psychiatrienetDetailBase:'https://www.psychiatrienet.nl/switchdetail/';
+  return {
+    currentId, addedId,
+    title:(drugs[currentId]?.name??currentId)+' + '+(drugs[addedId]?.name??addedId),
+    adjust, add, monitor, caution, discouraged,
+    url:baseUrl+detail,
+  };
+}
+
+function associationPairKey(a,b) {
+  return [a,b].sort().join('|');
+}
+
+function associationCollectPairGuidance(pairs) {
+  const seen=new Set();
+  const items=[];
+  for(const [currentId, addedId] of pairs) {
+    const key=associationPairKey(currentId, addedId);
+    if(seen.has(key)) continue;
+    const guidance=associationPairGuidance(currentId, addedId);
+    if(!guidance) continue;
+    seen.add(key);
+    items.push(guidance);
+  }
+  return items;
+}
+
+function associationRegimenPairGuidance(ids) {
+  const unique=[...new Set((ids??[]).filter(Boolean))];
+  const pairs=[];
+  for(let i=0;i<unique.length;i++) {
+    for(let j=i+1;j<unique.length;j++) pairs.push([unique[i], unique[j]]);
+  }
+  return associationCollectPairGuidance(pairs);
+}
+
+function associationOptionPairGuidance(base, candidate, currentIds=[]) {
+  const others=[...new Set((currentIds??[]).filter(id=>id && id!==base && id!==candidate))];
+  return associationCollectPairGuidance([
+    [base, candidate],
+    ...others.map(id=>[id, candidate]),
+  ]);
+}
+
 function associationPlan(input) {
   const {context,base,cog,stage,adequacy,weeks,trials,symptoms,risks,bipolarHistory}=input;
   const ids=[...new Set([base,...input.ids].filter(id=>drugs[id]))];
   const alerts=associationAlerts({...input,ids});
-  const result={title:'Complete o tratamento em uso',text:'Informe o problema tratado, o medicamento atual, a resposta e o perfil cognitivo para comparar opções.',kind:'info',options:[],excluded:[],notes:[],alerts,refs:[]};
+  const result={title:'Complete o tratamento em uso',text:'Informe o problema tratado, o medicamento atual, a resposta e o perfil cognitivo para comparar opções.',kind:'info',options:[],excluded:[],notes:[],alerts,refs:[],regimenPairGuidance:associationRegimenPairGuidance(ids)};
   const stop=(title,text,refs=[],kind='info')=>Object.assign(result,{title,text,refs,kind});
   if(input.urgent) return stop('Avaliação imediata antes de associar','Risco imediato ou suspeita de toxicidade grave exigem avaliação e reconciliação do tratamento antes de adicionar medicamentos.',['samu','nice'],'danger');
   if(!associationContexts[context]||!drugs[base]||!cognition[cog]||!combinationStages[stage]) return result;
@@ -252,7 +334,7 @@ function associationPlan(input) {
       : context==='psychoticDepression'&&id!=='sertraline'?'Pode tratar o componente psicótico enquanto o antidepressivo trata o componente depressivo.'
       : augmentationProfiles[id].gain;
     const review=id==='bupropion'&&context==='unipolar'?'Reavaliar sintomas, função e tolerância em retorno precoce, com atenção a sono, pressão e marcha.':augmentationProfiles[id].review;
-    result.options.push({...augmentationProfiles[id],...candidate,gain,review,access:associationSusAccess(id,context),title:drugs[base].name+' + '+drugs[id].name,warnings:[...new Set(warnings)]});
+    result.options.push({...augmentationProfiles[id],...candidate,gain,review,access:associationSusAccess(id,context),title:drugs[base].name+' + '+drugs[id].name,warnings:[...new Set(warnings)],pairGuidance:associationOptionPairGuidance(base,id,input.ids)});
   }
   result.refs=[...new Set(result.options.flatMap(option=>option.refs))];
   if(!result.options.length) {
