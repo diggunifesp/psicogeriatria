@@ -136,13 +136,13 @@ function scenarioContextParts(state) {
   }
   const named=(ids,map)=>[...ids].map(id=>map[id]).filter(Boolean);
   const sintomas=named(snapshot.targets,targets);
-  if(sintomas.length) parts.push(['Sintomas e prioridades',sintomas.join('; ')]);
+  if(sintomas.length) parts.push(['Sintomas',sintomas.join('; ')]);
   const comportamentos=named(snapshot.behaviors,typeof bpsdClusters==='undefined'?{}:bpsdClusters);
   if(comportamentos.length) parts.push(['Outros comportamentos',comportamentos.join('; ')]);
   const vulnerabilidades=named(snapshot.risks,risks);
   if(vulnerabilidades.length) parts.push(['Vulnerabilidades',vulnerabilidades.join('; ')]);
   const contexto=named(snapshot.safety,safety);
-  if(contexto.length) parts.push(['Contexto de segurança',contexto.join('; ')]);
+  if(contexto.length) parts.push(['Segurança e SUS',contexto.join('; ')]);
   if(snapshot.cognitiveReview) {
     const label=cognitiveReviewChoices.find(([id])=>id===snapshot.cognitiveReview)?.[1];
     if(label) parts.push(['Anticolinesterásico',label]);
@@ -150,7 +150,7 @@ function scenarioContextParts(state) {
   if(snapshot.sus) parts.push(['Acesso','Priorizar SUS em empates']);
   const tentativas=(typeof priorTrialList==='function'?priorTrialList(snapshot):[...snapshot.priorTrials].sort())
     .map(id=>drugs[id]?.name??id).filter(Boolean);
-  if(tentativas.length) parts.push(['Tentativas prévias',tentativas.join(', ')]);
+  if(tentativas.length) parts.push(['Uso prévio',tentativas.join(', ')]);
   return parts;
 }
 

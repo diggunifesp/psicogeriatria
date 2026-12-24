@@ -7,6 +7,10 @@ let openDrugId = '';
 let urlReady = false;
 let priorTrialsOpen = false;
 let priorTrialQuery = '';
+let symptomsOpen = false;
+let vulnerabilitiesOpen = false;
+let safetyOpen = false;
+let safetyAutoOpenedFor = '';
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
@@ -51,10 +55,12 @@ function renderSafetyChecks() {
 function renderSubform() {
   const condition = conditions[state.condition];
   const cognitive = state.condition==='cognitive';
-  const showDetail = condition && (!cognitive || cognitiveNeedsStage(state.cognition));
+  const hideDetail = Boolean(condition) && cognitive && !cognitiveNeedsStage(state.cognition);
   const placeholder = cognitive ? 'Selecione o estágio' : 'Selecione a apresentação';
-  $('subtype').hidden = !showDetail;
-  $('subtype').innerHTML = showDetail ? `<label for="detail">${condition[1]}</label><select name="detail" id="detail">${dropdown(condition[2],placeholder,state.subtype)}</select>` : '';
+  const label = condition ? condition[1] : 'Apresentação';
+  const options = condition ? condition[2] : [];
+  $('subtype').hidden = hideDetail;
+  $('subtype').innerHTML = hideDetail ? '' : `<label for="detail">${label}</label><select name="detail" id="detail" ${condition?'':'disabled'}>${dropdown(options,placeholder,state.subtype)}</select>`;
   renderCognitiveFields();
   renderSafetyChecks();
   renderBehaviorChoices();
@@ -70,6 +76,49 @@ function renderForm() {
   $('prefer-sus').checked = state.sus;
   renderSubform();
   renderPriorTrials();
+  renderCaseBlocks();
+}
+
+function setCaseBlockCount(id,count) {
+  const badge=$(id);
+  if(!badge) return;
+  badge.hidden=count<1;
+  badge.textContent=count<1?'':String(count);
+}
+
+function safetyNeedsConfirmation() {
+  if(state.condition==='bpsd' && isDementia(state.cognition)) return true;
+  if(state.condition==='sleep') return true;
+  if(state.condition==='reference' && state.subtype==='delirium') return true;
+  return false;
+}
+
+function safetyAutoOpenKey() {
+  return `${state.condition}|${state.cognition}|${state.subtype}`;
+}
+
+function renderCaseBlocks() {
+  const symptoms=$('case-symptoms');
+  const vulnerabilities=$('case-vulnerabilities');
+  const safety=$('case-safety');
+  if(symptoms) symptoms.open=symptomsOpen;
+  if(vulnerabilities) vulnerabilities.open=vulnerabilitiesOpen;
+  const symptomCount=state.targets.size+(state.condition==='bpsd'&&isDementia(state.cognition)?state.behaviors.size:0);
+  setCaseBlockCount('symptoms-count',symptomCount);
+  setCaseBlockCount('vulnerabilities-count',state.risks.size);
+  setCaseBlockCount('safety-count',state.safety.size+(state.sus?1:0));
+  if(safety) {
+    if(safetyNeedsConfirmation()) {
+      const key=safetyAutoOpenKey();
+      if(safetyAutoOpenedFor!==key) {
+        safetyOpen=true;
+        safetyAutoOpenedFor=key;
+      }
+    } else {
+      safetyAutoOpenedFor='';
+    }
+    safety.open=safetyOpen;
+  }
 }
 
 function priorTrialsState() {
@@ -106,7 +155,7 @@ function renderPriorTrials() {
   const chosen=$('prior-trial-selected');
   if(chosen) {
     chosen.innerHTML=[...selected].sort((a,b)=>drugs[a].name.localeCompare(drugs[b].name,'pt-BR')).map(id=>
-      `<span class="prior-trial-chip">${escapeHTML(drugs[id].name)}<button type="button" class="prior-trial-remove" data-prior-remove="${id}" aria-label="Remover ${escapeHTML(drugs[id].name)}">×</button></span>`
+      `<span class="prior-trial-chip"><span class="prior-trial-name">${escapeHTML(drugs[id].name)}</span><button type="button" class="prior-trial-remove" data-prior-remove="${id}" aria-label="Remover ${escapeHTML(drugs[id].name)}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.2 2.2l7.6 7.6M9.8 2.2L2.2 9.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button></span>`
     ).join('');
   }
 }
@@ -368,7 +417,7 @@ function renderResults() {
     ${combinations.length?`<div class="combination-stack">${combinations.map(renderTherapeuticCombination).join('')}</div>`:''}
     ${plan.options.length?`<div class="drug-stack">${plan.options.map(item=>renderCard(item.id,item)).join('')}</div>`:''}
     ${plan.options.some(({id})=>pricing[id])?'<p class="hint">* Estimativa mensal para 1 unidade/dia nos tratamentos orais. Quando indicado, o preço é por ampola, frasco ou dispositivo. Consulte a apresentação na ficha e as cotações em Evidências.</p>':''}</section>` : '';
-  const rescueBlock=rescue.length ? `<section class="panel options rescue-options"><div class="options-head"><div><h2>Alternativas após tentativas prévias</h2><p class="section-note">Opções de 2ª ou 3ª linha liberadas porque fármacos padrão já foram usados. As exclusões de segurança continuam valendo.</p></div><span class="count">${rescue.length} ${rescue.length===1?'opção':'opções'}</span></div><div class="drug-stack">${rescue.map(item=>renderCard(item.id,item)).join('')}</div></section>` : '';
+  const rescueBlock=rescue.length ? `<section class="panel options rescue-options"><div class="options-head"><div><h2>Alternativas após uso prévio</h2><p class="section-note">Opções de 2ª ou 3ª linha liberadas porque fármacos padrão já foram usados. As exclusões de segurança continuam valendo.</p></div><span class="count">${rescue.length} ${rescue.length===1?'opção':'opções'}</span></div><div class="drug-stack">${rescue.map(item=>renderCard(item.id,item)).join('')}</div></section>` : '';
   const hint=plan.augmentationHint ? `<section class="panel prior-hint"><p>${escapeHTML(plan.augmentationHint.text)}</p><div class="action-links"><a class="button outline" href="${escapeHTML(plan.augmentationHint.href)}" data-import-case="combo">Ver Associações</a></div></section>` : '';
   const notes=plan.notes.length ? `<ul class="summary-list">${plan.notes.map(n=>`<li>${n}</li>`).join('')}</ul>` : '';
   const priorExcluded=plan.priorNote ? `<p class="prior-excluded">${escapeHTML(plan.priorNote)}. As fichas continuam disponíveis na busca.</p>` : '';
@@ -422,6 +471,7 @@ $('case-form').addEventListener('change',(event)=>{
   markScenarioEdited();
   compared=null;
   renderPriorTrials();
+  renderCaseBlocks();
   renderResults();
 });
 
@@ -429,6 +479,10 @@ $('reset').addEventListener('click',()=>{
   state=emptyScenario();
   priorTrialsOpen=false;
   priorTrialQuery='';
+  symptomsOpen=false;
+  vulnerabilitiesOpen=false;
+  safetyOpen=false;
+  safetyAutoOpenedFor='';
   $('case-status').textContent='Sem seleção';
   $('reset').textContent='Limpar cenário';
   compared=null;
@@ -437,6 +491,15 @@ $('reset').addEventListener('click',()=>{
   $('condition').focus();
 });
 
+$('case-symptoms')?.addEventListener('toggle',()=>{
+  symptomsOpen=Boolean($('case-symptoms')?.open);
+});
+$('case-vulnerabilities')?.addEventListener('toggle',()=>{
+  vulnerabilitiesOpen=Boolean($('case-vulnerabilities')?.open);
+});
+$('case-safety')?.addEventListener('toggle',()=>{
+  safetyOpen=Boolean($('case-safety')?.open);
+});
 $('prior-trials')?.addEventListener('toggle',()=>{
   priorTrialsOpen=Boolean($('prior-trials')?.open);
 });
@@ -596,6 +659,10 @@ document.addEventListener('click',(event)=>{
     state=emptyScenario();
     priorTrialsOpen=false;
     priorTrialQuery='';
+    symptomsOpen=false;
+    vulnerabilitiesOpen=false;
+    safetyOpen=false;
+    safetyAutoOpenedFor='';
     compared=null;
     $('case-status').textContent='Sem seleção';
     $('reset').textContent='Limpar cenário';
