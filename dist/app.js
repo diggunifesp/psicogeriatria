@@ -5,6 +5,8 @@ let state = emptyScenario();
 let compared = null;
 let openDrugId = '';
 let urlReady = false;
+let priorTrialsOpen = false;
+let priorTrialQuery = '';
 
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a>`;
@@ -67,6 +69,73 @@ function renderForm() {
   $('risks-extra').innerHTML=chips('risk',Object.fromEntries(riskOptions.slice(9)),state.risks);
   $('prefer-sus').checked = state.sus;
   renderSubform();
+  renderPriorTrials();
+}
+
+function priorTrialsState() {
+  state.priorTrials = normalizePriorTrials(state.priorTrials);
+  return state.priorTrials;
+}
+
+function renderPriorTrials() {
+  const box=$('prior-trials');
+  if(!box) return;
+  const selected=priorTrialsState();
+  box.open=priorTrialsOpen;
+  const count=$('prior-trials-count');
+  if(count) {
+    count.hidden=selected.size<1;
+    count.textContent=String(selected.size);
+  }
+  const search=$('prior-trial-search');
+  if(search && search.value!==priorTrialQuery) search.value=priorTrialQuery;
+  const quick=$('prior-trial-quick');
+  if(quick) {
+    quick.innerHTML=priorTrialQuickIds(state.condition).filter(id=>!selected.has(id)).map(id=>
+      `<button type="button" class="chip prior-trial-add" data-prior-add="${id}"><span>${escapeHTML(drugs[id].name)}</span></button>`
+    ).join('');
+  }
+  const results=$('prior-trial-results');
+  if(results) {
+    const matches=priorTrialQuery ? priorTrialSearch(priorTrialQuery,selected).slice(0,8) : [];
+    results.hidden=!matches.length;
+    results.innerHTML=matches.map(id=>
+      `<button type="button" class="prior-trial-result" data-prior-add="${id}"><strong>${escapeHTML(drugs[id].name)}</strong><span>${escapeHTML(drugs[id].group)}</span></button>`
+    ).join('');
+  }
+  const chosen=$('prior-trial-selected');
+  if(chosen) {
+    chosen.innerHTML=[...selected].sort((a,b)=>drugs[a].name.localeCompare(drugs[b].name,'pt-BR')).map(id=>
+      `<span class="prior-trial-chip">${escapeHTML(drugs[id].name)}<button type="button" class="prior-trial-remove" data-prior-remove="${id}" aria-label="Remover ${escapeHTML(drugs[id].name)}">×</button></span>`
+    ).join('');
+  }
+}
+
+function markScenarioEdited() {
+  const hasSelection=hasActiveScenario(state);
+  $('case-status').textContent=hasSelection?'Em edição':'Sem seleção';
+  $('reset').textContent='Limpar cenário';
+}
+
+function addPriorTrial(id) {
+  if(!drugs[id]) return;
+  priorTrialsState().add(id);
+  priorTrialQuery='';
+  priorTrialsOpen=true;
+  compared=null;
+  markScenarioEdited();
+  renderPriorTrials();
+  renderResults();
+  $('prior-trial-search')?.focus({preventScroll:true});
+}
+
+function removePriorTrial(id) {
+  priorTrialsState().delete(id);
+  priorTrialsOpen=true;
+  compared=null;
+  markScenarioEdited();
+  renderPriorTrials();
+  renderResults();
 }
 
 function accessCost(id) {
@@ -107,12 +176,13 @@ function renderCard(id,item) {
   const rationale=item.details?.length
     ? `<ul class="target-rationales">${item.details.map(({target,reason,pending})=>`<li><strong>${target}.</strong> ${reason}${pending.length?`<div class="target-criteria"><strong>A confirmar</strong><ul>${pending.map(label=>`<li>${label}</li>`).join('')}</ul></div>`:''}</li>`).join('')}</ul>`
     : `<p>${item.reason??d.uses}</p>`;
-  return `<article data-drug-card="${id}" class="drug-row ${active?'is-checked':''}">
+  const rescueBadge=item.badge?`<span class="badge rescue">${escapeHTML(item.badge)}</span>`:'';
+  return `<article data-drug-card="${id}" class="drug-row ${active?'is-checked':''}${item.rescue?' is-rescue':''}">
     <div class="drug-head"><div><button type="button" class="drug-name" data-drug="${id}">${d.name}</button><span class="drug-class">${d.group}</span></div>${compareBox}</div>
     ${clinicalProfileCardLink(id)}
     ${rationale}
     ${renderClinicalDose(id,item)}
-    <div class="drug-foot">${item.benefits.map(v=>`<span class="badge benefit">${v}</span>`).join('')}${accessCost(id)}${item.flags.map(v=>`<span class="badge warn">${v}</span>`).join('')}</div>
+    <div class="drug-foot">${rescueBadge}${item.benefits.map(v=>`<span class="badge benefit">${v}</span>`).join('')}${accessCost(id)}${item.flags.filter(v=>v!==item.badge).map(v=>`<span class="badge warn">${v}</span>`).join('')}</div>
   </article>`;
 }
 
@@ -288,7 +358,8 @@ function renderResults() {
     return;
   }
   const combinations=plan.combinations??[];
-  const graphIds=plan.options.map(({id})=>id).filter(id=>drugs[id].profile);
+  const rescue=plan.rescue??[];
+  const graphIds=[...plan.options,...rescue].map(({id})=>id).filter(id=>drugs[id].profile);
   const current=compared===null ? graphIds.slice(0,3) : compared.filter(id=>graphIds.includes(id));
   compared=graphIds.length?current:null;
   const totalOptions=plan.options.length+combinations.length;
@@ -297,9 +368,12 @@ function renderResults() {
     ${combinations.length?`<div class="combination-stack">${combinations.map(renderTherapeuticCombination).join('')}</div>`:''}
     ${plan.options.length?`<div class="drug-stack">${plan.options.map(item=>renderCard(item.id,item)).join('')}</div>`:''}
     ${plan.options.some(({id})=>pricing[id])?'<p class="hint">* Estimativa mensal para 1 unidade/dia nos tratamentos orais. Quando indicado, o preço é por ampola, frasco ou dispositivo. Consulte a apresentação na ficha e as cotações em Evidências.</p>':''}</section>` : '';
+  const rescueBlock=rescue.length ? `<section class="panel options rescue-options"><div class="options-head"><div><h2>Alternativas após tentativas prévias</h2><p class="section-note">Opções de 2ª ou 3ª linha liberadas porque fármacos padrão já foram usados. As exclusões de segurança continuam valendo.</p></div><span class="count">${rescue.length} ${rescue.length===1?'opção':'opções'}</span></div><div class="drug-stack">${rescue.map(item=>renderCard(item.id,item)).join('')}</div></section>` : '';
+  const hint=plan.augmentationHint ? `<section class="panel prior-hint"><p>${escapeHTML(plan.augmentationHint.text)}</p><div class="action-links"><a class="button outline" href="${escapeHTML(plan.augmentationHint.href)}" data-import-case="combo">Ver Associações</a></div></section>` : '';
   const notes=plan.notes.length ? `<ul class="summary-list">${plan.notes.map(n=>`<li>${n}</li>`).join('')}</ul>` : '';
+  const priorExcluded=plan.priorNote ? `<p class="prior-excluded">${escapeHTML(plan.priorNote)}. As fichas continuam disponíveis na busca.</p>` : '';
   const exclusions=plan.excluded.length ? `<details class="exclusions" open><summary>Opções retiradas pelos riscos marcados</summary><ul class="summary-list">${plan.excluded.map(([id,n])=>`<li><strong>${drugs[id].name}</strong> · ${n}</li>`).join('')}</ul></details>` : '';
-  const summary=notes || plan.refs.length || exclusions ? `<section class="panel summary"><h2 class="summary-title">Pontos para a consulta</h2>${notes}${exclusions}${sourceLinks(plan.refs)}</section>` : '';
+  const summary=notes || plan.refs.length || exclusions || priorExcluded ? `<section class="panel summary"><h2 class="summary-title">Pontos para a consulta</h2>${priorExcluded}${notes}${exclusions}${sourceLinks(plan.refs)}</section>` : '';
   const showBpsdExample=state.condition==='bpsd'&&!isDementia(state.cognition)&&plan.kind!=='danger';
   const actions=showBpsdExample ?
     '<div class="action-links case-actions"><button class="button outline" type="button" id="bpsd-example">Ver exemplo de agitação no Alzheimer</button></div>' :
@@ -307,7 +381,7 @@ function renderResults() {
       '<div class="action-links case-actions"><a class="button outline" href="#trocas" data-import-case="switch">Planejar troca</a><a class="button outline" href="#associacoes" data-import-case="combo">Avaliar associação</a></div>' : '';
   const optionsLayout=graphIds.length ? `<div class="result-grid">${options}${renderRadar(current,plan)}</div>` : options;
   const antiAmyloid = plan.antiAmyloid ? renderAntiAmyloid(plan.antiAmyloid) : '';
-  $('results').innerHTML=withResultsChrome(`<section class="context ${plan.kind} is-compact" aria-label="Contexto da decisão"><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${summary}`);
+  $('results').innerHTML=withResultsChrome(`<section class="context ${plan.kind} is-compact" aria-label="Contexto da decisão"><div><strong>${plan.title}</strong><p>${plan.text}</p>${actions}</div></section>${antiAmyloid}${optionsLayout}${rescueBlock}${hint}${summary}`);
   updateJumpResults(scenarioIsComplete());
   syncScenarioUrl();
 }
@@ -330,8 +404,9 @@ $('case-form').addEventListener('change',(event)=>{
   } else if (changed==='condition') {
     subtype = conditions[condition]?.[2][0][0]??'';
   }
+  const priorTrials=normalizePriorTrials(state.priorTrials);
   state={...emptyScenario(),condition,cognition:cog,subtype,
-    targets:new Set(form.getAll('target')),behaviors:new Set(changedPath?[]:form.getAll('behavior').filter(id=>id!==subtype)),risks:new Set(form.getAll('risk')),safety:new Set(safetyAnswers),sus:form.has('sus')};
+    targets:new Set(form.getAll('target')),behaviors:new Set(changedPath?[]:form.getAll('behavior').filter(id=>id!==subtype)),risks:new Set(form.getAll('risk')),safety:new Set(safetyAnswers),sus:form.has('sus'),priorTrials};
   if (!changedPath && showCognitiveTreatmentReview(state)) state.cognitiveReview = form.get('cognitiveReview')??'';
   if (!changedPath && changed!=='detail' && showAntiAmyloidCriteria(state)) {
     state.antiAmyloid = Object.fromEntries(Object.keys(antiAmyloidFields).map(id=>[id,form.get(id)??'']));
@@ -344,21 +419,40 @@ $('case-form').addEventListener('change',(event)=>{
     renderBehaviorChoices();
     renderCognitiveFields();
   }
-  const hasSelection=Boolean(state.condition||state.cognition||state.subtype||state.targets.size||state.risks.size||state.safety.size||state.sus);
-  $('case-status').textContent=hasSelection?'Em edição':'Sem seleção';
-  $('reset').textContent='Limpar cenário';
+  markScenarioEdited();
   compared=null;
+  renderPriorTrials();
   renderResults();
 });
 
 $('reset').addEventListener('click',()=>{
   state=emptyScenario();
+  priorTrialsOpen=false;
+  priorTrialQuery='';
   $('case-status').textContent='Sem seleção';
   $('reset').textContent='Limpar cenário';
   compared=null;
   renderForm();
   renderResults();
   $('condition').focus();
+});
+
+$('prior-trials')?.addEventListener('toggle',()=>{
+  priorTrialsOpen=Boolean($('prior-trials')?.open);
+});
+$('prior-trial-search')?.addEventListener('input',(event)=>{
+  priorTrialQuery=event.target.value;
+  priorTrialsOpen=true;
+  renderPriorTrials();
+});
+$('prior-trials')?.addEventListener('click',(event)=>{
+  const add=event.target.closest('[data-prior-add]');
+  if(add) {
+    addPriorTrial(add.dataset.priorAdd);
+    return;
+  }
+  const remove=event.target.closest('[data-prior-remove]');
+  if(remove) removePriorTrial(remove.dataset.priorRemove);
 });
 
 $('jump-results')?.addEventListener('click',()=>{
@@ -500,6 +594,8 @@ document.addEventListener('click',(event)=>{
   }
   if(event.target.closest('[data-clear-context]')) {
     state=emptyScenario();
+    priorTrialsOpen=false;
+    priorTrialQuery='';
     compared=null;
     $('case-status').textContent='Sem seleção';
     $('reset').textContent='Limpar cenário';

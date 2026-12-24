@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'psicogeri-v12';
+const CACHE_VERSION = 'psicogeri-v13';
 const PRECACHE = [
   './',
   './index.html',
@@ -36,6 +36,7 @@ const PRECACHE = [
   './radar.js',
   './clinical-profiles-data.js',
   './clinical-profiles.js',
+  './prior-trials.js',
   './scenario-state.js',
   './scales-data.js',
   './interactions-data.js',

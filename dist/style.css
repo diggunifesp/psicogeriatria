@@ -380,6 +380,33 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .target-rationales strong{color:var(--dark)}
 .risk-more{margin-top:7px}
 .risk-more summary{font-size:12px;color:var(--plum);font-weight:700;margin-bottom:5px}
+.prior-trials{margin-top:14px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fcf8f5}
+.prior-trials summary{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--dark);min-height:28px}
+.prior-trials[open] summary{margin-bottom:10px}
+.prior-trials-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--wash);color:var(--plum);font-size:10px;font-weight:700}
+.prior-trials-count[hidden]{display:none!important}
+.prior-trials-body label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.prior-trials-body input[type=search]{margin-bottom:8px}
+.prior-trial-quick{margin:0 0 8px}
+.prior-trial-add{border:0;background:transparent;padding:0}
+.prior-trial-add span{display:block;padding:5px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:#fffdf9;font-size:11.5px;font-weight:600}
+.prior-trial-add:hover span,.prior-trial-add:focus-visible span{background:var(--wash);border-color:#d7bdcf;color:var(--dark)}
+.prior-trial-results{display:grid;gap:4px;margin:0 0 8px}
+.prior-trial-result{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fffdf9;padding:8px 10px;color:var(--ink)}
+.prior-trial-result span{color:var(--muted);font-size:11px}
+.prior-trial-selected{display:flex;flex-wrap:wrap;gap:6px}
+.prior-trial-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;border-radius:999px;background:var(--wash);color:var(--dark);font-size:12px;font-weight:700}
+.prior-trial-remove{border:0;background:transparent;color:var(--plum);font-size:16px;line-height:1;padding:0 2px;min-width:24px;min-height:24px}
+.badge.rescue{background:var(--wash);color:var(--plum)}
+.rescue-options{margin-top:0}
+.prior-hint{padding:13px 15px}
+.prior-hint p{font-size:12.75px;color:var(--dark);margin:0 0 8px}
+.prior-excluded{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+@media(max-width:710px){
+  .prior-trial-result,.prior-trial-remove,.prior-trial-add span{min-height:44px}
+  .prior-trial-add span{display:flex;align-items:center}
+  .prior-trials summary{min-height:44px}
+}
 .individual-radar{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .individual-radar h3{margin:0 0 7px}
 .individual-radar .radar-stage{max-width:540px}

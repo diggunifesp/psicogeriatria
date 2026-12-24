@@ -18,7 +18,7 @@ function clinicalPlan(state) {
   const {condition, cognition: cog, subtype, targets: t, risks: r, safety: s} = state;
   const dementia = isDementia(cog);
   const lewy = isLewy(cog);
-  const plan = {title:'',text:'',kind:'info',options:[],combinations:[],notes:[],refs:[],excluded:[]};
+  const plan = {title:'',text:'',kind:'info',options:[],combinations:[],notes:[],refs:[],excluded:[],rescue:[],priorNote:'',augmentationHint:null};
   const banner = (title,text,kind='info') => Object.assign(plan,{title,text,kind});
   const option = (id,reason,tier=0,{target,apUse,pending=[]}={}) => {
     const existing=plan.options.find(item=>item.id===id);
@@ -228,9 +228,16 @@ function clinicalPlan(state) {
     return 2;
   };
   plan.options.sort((a,b)=>Number(pendingCriteria(a))-Number(pendingCriteria(b)) || a.tier-b.tier || b.adjust-a.adjust || (state.sus ? susSort(b)-susSort(a) : 0));
+  if (typeof applyPriorTrials==='function') {
+    applyPriorTrials(plan,state,{
+      activePsychosis:activeBehaviors.has('psychosis'),
+      activeAgitation:activeBehaviors.has('agitation')&&(s.has('persistent')||s.has('severe')),
+    });
+    plan.options.sort((a,b)=>Number(pendingCriteria(a))-Number(pendingCriteria(b)) || a.tier-b.tier || b.adjust-a.adjust || (state.sus ? susSort(b)-susSort(a) : 0));
+  }
   if (condition==='bpsd' && dementia && !plan.options.length && !plan.excluded.length) {
     banner('Condutas para o comportamento selecionado','A evidência disponível para esse alvo e tipo de demência favorece intervenções dirigidas às causas e aos sintomas coexistentes.');
   }
-  if (plan.excluded.length && !plan.options.length) note('As opções dos cartões foram retiradas pelos riscos informados. Reavalie os fatores reversíveis e discuta um plano individual com seguimento.');
+  if (plan.excluded.length && !plan.options.length && !(plan.rescue??[]).length) note('As opções dos cartões foram retiradas pelos riscos informados. Reavalie os fatores reversíveis e discuta um plano individual com seguimento.');
   return plan;
 }
