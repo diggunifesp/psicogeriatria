@@ -39,18 +39,20 @@ const ids=plan=>Array.from(plan.options,item=>item.id);
 const rescueIds=plan=>Array.from(plan.rescue??[],item=>item.id);
 const NEVER=['alprazolam','bromazepam','clobazam','diazepam','flurazepam','lorazepam','midazolam','zopiclone','paroxetine','clomipramine','imipramine','chlorpromazine','levomepromazine'];
 
-test('Cenário keeps Tentativas prévias collapsed, without a reason toggle, and Limpar cenário resets the list',()=>{
+test('Cenário keeps Uso prévio collapsed, without a reason toggle, and Limpar cenário resets the list',()=>{
   const cenario=html.slice(html.indexOf('<section id="cenario"'),html.indexOf('<section id="medicamentos"'));
   assert.match(cenario,/id="prior-trials"/);
-  assert.match(cenario,/Tentativas prévias/);
+  assert.match(cenario,/Uso prévio/);
+  assert.doesNotMatch(cenario,/Tentativas prévias/);
   assert.match(cenario,/id="prior-trial-search"/);
+  assert.match(cenario,/Buscar medicamento de uso prévio/);
   assert.doesNotMatch(cenario,/Sem resposta/);
   assert.doesNotMatch(cenario,/Intolerância/);
   assert.match(html,/prior-trials\.js/);
   assert.match(app,/priorTrials/);
   assert.match(app,/state=emptyScenario\(\)/);
   assert.match(css,/\.prior-trials\{/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v13/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v14/);
   assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/\.\/prior-trials\.js/);
   const empty=api.emptyScenarioState();
   assert.equal(empty.priorTrials.size,0);
@@ -181,7 +183,8 @@ test('URL serialization, clinical summary and empty state round-trip prior trial
   assert.equal(api.hasActiveScenario(api.parseScenarioSearch('tried=sertraline').state),true);
   assert.equal(api.parseScenarioSearch('tried=naoexiste,sertraline').state.priorTrials.has('naoexiste'),false);
   const summary=api.buildClinicalSummary(original);
-  assert.match(summary,/Tentativas prévias: Duloxetina, Sertralina/);
+  assert.match(summary,/Uso prévio: Duloxetina, Sertralina/);
+  assert.doesNotMatch(summary,/Tentativas prévias:/);
   assert.match(summary,/Excluídos por uso prévio: Duloxetina, Sertralina|Desvenlafaxina/);
   const cleared=api.emptyScenarioState();
   assert.equal(cleared.priorTrials.size,0);

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'psicogeri-v13';
+const CACHE_VERSION = 'psicogeri-v14';
 const PRECACHE = [
   './',
   './index.html',

@@ -28,7 +28,7 @@ test('Escalas tab, assets and service worker cache include Entrega 2 files',()=>
   assert.equal(existsSync(path.join(dist,'scales.js')),true);
   assert.equal(existsSync(path.join(dist,'scales.css')),true);
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v13/);
+  assert.match(sw,/psicogeri-v14/);
   assert.match(sw,/\.\/scales-data\.js/);
   assert.match(sw,/\.\/scales\.js/);
   assert.match(sw,/\.\/scales\.css/);

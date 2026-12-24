@@ -109,22 +109,64 @@
             <summary>Critérios para terapia antiamiloide</summary>
             <div id="amyloid-fields"></div>
           </details>
-          <fieldset id="behavior-field" hidden><legend>Outros comportamentos observados</legend><div class="chips" id="behaviors"></div></fieldset>
-          <fieldset><legend>Sintomas e prioridades</legend><div class="chips" id="targets"></div></fieldset>
-          <fieldset><legend>Vulnerabilidades</legend><div class="chips" id="risks"></div><details class="risk-more"><summary>Mais vulnerabilidades clínicas</summary><div class="chips" id="risks-extra"></div></details></fieldset>
-          <fieldset class="safety-field"><legend>Contexto de segurança</legend><div id="checks"></div></fieldset>
-          <label class="toggle-line"><input id="prefer-sus" type="checkbox" name="sus"><span>Priorizar acesso no SUS em empates</span></label>
-        </form>
-        <details id="prior-trials" class="prior-trials">
-          <summary>Tentativas prévias <span id="prior-trials-count" class="prior-trials-count" hidden></span></summary>
-          <div class="prior-trials-body">
-            <label for="prior-trial-search">Buscar medicamento já usado</label>
-            <input id="prior-trial-search" type="search" placeholder="Ex. sertralina, ISRS…" autocomplete="off">
-            <div id="prior-trial-quick" class="chips prior-trial-quick" aria-label="Atalhos de tentativas prévias"></div>
-            <div id="prior-trial-results" class="prior-trial-results" hidden></div>
-            <div id="prior-trial-selected" class="prior-trial-selected" aria-live="polite"></div>
+          <div class="case-blocks">
+            <details id="case-symptoms" class="case-block">
+              <summary>
+                <span class="case-block-title">Sintomas</span>
+                <span class="case-block-meta">
+                  <span id="symptoms-count" class="case-block-count" hidden></span>
+                  <span class="case-block-chevron" aria-hidden="true"></span>
+                </span>
+              </summary>
+              <div class="case-block-body">
+                <fieldset id="behavior-field" hidden><legend>Outros comportamentos observados</legend><div class="chips" id="behaviors"></div></fieldset>
+                <div class="chips" id="targets"></div>
+              </div>
+            </details>
+            <details id="prior-trials" class="case-block prior-trials">
+              <summary>
+                <span class="case-block-title">Uso prévio</span>
+                <span class="case-block-meta">
+                  <span id="prior-trials-count" class="case-block-count prior-trials-count" hidden></span>
+                  <span class="case-block-chevron" aria-hidden="true"></span>
+                </span>
+              </summary>
+              <div class="case-block-body prior-trials-body">
+                <div id="prior-trial-selected" class="prior-trial-selected" aria-live="polite"></div>
+                <label for="prior-trial-search">Buscar medicamento de uso prévio</label>
+                <input id="prior-trial-search" type="search" placeholder="Ex. sertralina, ISRS…" autocomplete="off">
+                <div id="prior-trial-quick" class="chips prior-trial-quick" aria-label="Atalhos de uso prévio"></div>
+                <div id="prior-trial-results" class="prior-trial-results" hidden></div>
+              </div>
+            </details>
+            <details id="case-vulnerabilities" class="case-block">
+              <summary>
+                <span class="case-block-title">Vulnerabilidades</span>
+                <span class="case-block-meta">
+                  <span id="vulnerabilities-count" class="case-block-count" hidden></span>
+                  <span class="case-block-chevron" aria-hidden="true"></span>
+                </span>
+              </summary>
+              <div class="case-block-body">
+                <div class="chips" id="risks"></div>
+                <details class="risk-more"><summary>Mais vulnerabilidades clínicas</summary><div class="chips" id="risks-extra"></div></details>
+              </div>
+            </details>
+            <details id="case-safety" class="case-block">
+              <summary>
+                <span class="case-block-title">Segurança e SUS</span>
+                <span class="case-block-meta">
+                  <span id="safety-count" class="case-block-count" hidden></span>
+                  <span class="case-block-chevron" aria-hidden="true"></span>
+                </span>
+              </summary>
+              <div class="case-block-body">
+                <div id="checks"></div>
+                <label class="toggle-line"><input id="prefer-sus" type="checkbox" name="sus"><span>Priorizar acesso no SUS em empates</span></label>
+              </div>
+            </details>
           </div>
-        </details>
+        </form>
       </aside>
       <div class="results" id="results"></div>
     </div>
