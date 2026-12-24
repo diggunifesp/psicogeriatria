@@ -94,7 +94,7 @@
     <p class="print-only">PsicoGeriatria · resumo do cenário clínico. Ferramenta de apoio à decisão; não substitui o julgamento clínico individualizado.</p>
     <div class="page-title">
       <div><p class="eyebrow">CENÁRIO CLÍNICO</p><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Ferramenta de apoio à decisão clínica</p></div>
-      <div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button><button id="reset" class="button outline" type="button">Limpar cenário</button></div>
+      <div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button><div class="scenario-copy-actions" id="scenario-copy-actions" hidden><button type="button" class="button outline" id="copy-scenario-link">Copiar link</button><button type="button" class="button outline" id="copy-scenario-summary">Copiar resumo</button><p class="results-bar-status" id="results-bar-status" aria-live="polite"></p></div><button id="reset" class="button outline" type="button">Limpar cenário</button></div>
     </div>
     <div class="workspace">
       <aside class="panel case-panel" aria-label="Configuração do cenário">
@@ -120,14 +120,18 @@
     <button type="button" class="jump-results" id="jump-results" hidden>Ver opções geradas</button>
   </section>
   <section id="medicamentos" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">FICHAS DE REFERÊNCIA</span><h1>Medicamentos<span>.</span></h1><p>Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.</p></div></div>
-    <div class="panel catalog-controls"><div><label for="drug-search">Buscar por nome ou classe</label><input id="drug-search" type="search" placeholder="Ex. sertralina, ISRS…"></div><div><label for="drug-category">Classe</label><select id="drug-category"><option value="">Todas as classes</option></select></div><label class="toggle-line"><input id="drug-sus" type="checkbox"> Com presença na RENAME ou REMUME SP</label></div>
-    <div class="catalog-filter-row"><label class="catalog-filter-chip"><input id="drug-dysphagia" type="checkbox"> Alternativa para disfagia</label></div>
-    <div class="catalog-applications"><label for="drug-application">Aplicação clínica nas fichas ampliadas</label><select id="drug-application"></select><p class="hint">30 fichas incluem aplicações e evidências detalhadas. Sem filtro, o catálogo completo permanece disponível.</p></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">FICHAS DE REFERÊNCIA</span><h1>Medicamentos<span>.</span></h1><p>Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.</p></div></div>
+    <div class="catalog-toolbar" role="search">
+      <div class="catalog-toolbar-search"><label for="drug-search">Buscar por nome ou classe</label><input id="drug-search" type="search" placeholder="Ex. sertralina, ISRS…"></div>
+      <div><label for="drug-category">Classe</label><select id="drug-category"><option value="">Todas as classes</option></select></div>
+      <div><label for="drug-application">Aplicação clínica</label><select id="drug-application"></select></div>
+      <label class="catalog-filter-chip catalog-toggle"><input id="drug-sus" type="checkbox"><span>RENAME ou REMUME SP</span></label>
+      <label class="catalog-filter-chip"><input id="drug-dysphagia" type="checkbox"><span>Alternativa para disfagia</span></label>
+    </div>
     <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
   </section>
   <section id="trocas" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">TROCAS E COMBINAÇÕES</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">TROCAS E COMBINAÇÕES</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
     <div id="switch-panel">
     <div class="workflow switch-workflow">
       <form class="panel workflow-form" id="switch-form">
@@ -155,11 +159,11 @@
     </div>
   </section>
   <section id="desprescricao" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">REDUÇÃO GRADUAL</span><h1>Desprescrição<span>.</span></h1><p>Guias práticos de redução gradual em idosos, com comparativo entre retirada e recaída e plano copiável para o prontuário.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">REDUÇÃO GRADUAL</span><h1>Desprescrição<span>.</span></h1><p>Guias práticos de redução gradual em idosos, com comparativo entre retirada e recaída e plano copiável para o prontuário.</p></div></div>
     <div id="deprescribing-panel"></div>
   </section>
   <section id="associacoes" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>Associações<span>.</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">ASSOCIAÇÕES TERAPÊUTICAS</span><h1>Associações<span>.</span></h1><p>Compare possibilidades para ampliar a resposta ao tratamento atual.</p></div></div>
     <div id="association-panel">
     <div class="workflow">
       <form class="panel workflow-form association-form" id="combo-form">
@@ -202,7 +206,7 @@
     </div>
   </section>
   <section id="interacoes" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">SEGURANÇA MEDICAMENTOSA</span><h1>Interações<span>.</span></h1><p>Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.</p></div><div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">SEGURANÇA MEDICAMENTOSA</span><h1>Interações<span>.</span></h1><p>Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.</p></div><div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button></div></div>
     <div id="interaction-panel">
       <div class="interaction-layout">
         <section class="panel interaction-form">
@@ -216,12 +220,12 @@
     </div>
   </section>
   <section id="escalas" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">ESCALAS E CALCULADORAS</span><h1>Escalas<span>.</span></h1><p>Aplique a carga anticolinérgica e as escalas GDS-15, PHQ-9, CAM e NPI-Q, com escore ao vivo e resumo para o prontuário.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">ESCALAS E CALCULADORAS</span><h1>Escalas<span>.</span></h1><p>Aplique a carga anticolinérgica e as escalas GDS-15, PHQ-9, CAM e NPI-Q, com escore ao vivo e resumo para o prontuário.</p></div></div>
     <div id="scale-tools" class="scale-tools" role="tablist" aria-label="Instrumentos clínicos"></div>
     <div id="scale-body"></div>
   </section>
   <section id="evidencias" class="view" hidden>
-    <div class="page-title"><div><span class="eyebrow">REFERÊNCIAS E CRITÉRIOS</span><h1>Evidências<span>.</span></h1><p>Consulte as fontes e veja como a ferramenta organiza as opções.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">REFERÊNCIAS E CRITÉRIOS</span><h1>Evidências<span>.</span></h1><p>Consulte as fontes e veja como a ferramenta organiza as opções.</p></div></div>
     <div id="evidence"></div>
   </section>
   <footer class="site-footer">

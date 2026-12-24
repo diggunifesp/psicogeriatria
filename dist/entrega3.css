@@ -29,7 +29,11 @@
 .deprescribing-guides button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px}
 .deprescribing-guides button.is-active{background:var(--wash);border-color:#d7bdcf}
 .deprescribing-guides button.is-highlighted,.deprescribing-card.is-highlighted{box-shadow:0 0 0 3px var(--wash);border-color:var(--plum)}
-.deprescribing-card{display:grid;gap:16px}
+.deprescribing-card{display:grid;gap:14px}
+.deprescribing-fold{border-top:1px solid var(--line);padding:10px 0 2px}
+.deprescribing-fold>summary{font-weight:700;color:var(--dark);cursor:pointer}
+.deprescribing-fold[open]>summary{margin-bottom:8px}
+.deprescribing-fold ul,.deprescribing-fold ol{margin:0;padding-left:20px}
 .deprescribing-card h2{font:400 32px/1.1 var(--title);color:var(--dark)}
 .deprescribing-card h3{font-size:16px;margin-bottom:8px}
 .deprescribing-card ul,.deprescribing-card ol{margin:0;padding-left:20px}
@@ -38,7 +42,7 @@
 .deprescribing-table{width:100%;border-collapse:collapse;font-size:13px}
 .deprescribing-table th,.deprescribing-table td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
 .deprescribing-table th{background:#fcf8f5}
-.deprescribing-simulator{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fcf9f5}
+.deprescribing-simulator{padding:4px 0 0;border:0;background:transparent}
 .deprescribing-steps{list-style:none;padding:0;display:grid;gap:10px;margin:12px 0 0}
 .deprescribing-steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .deprescribing-warning{margin-top:12px;padding:10px 12px;border-left:3px solid #b87429;background:#faf2e5;color:#493526;font-size:13px}

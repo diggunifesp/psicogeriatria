@@ -1,17 +1,14 @@
-.catalog-applications{max-width:580px;margin:0 0 18px}
-.catalog-applications>label{display:block;font-size:14px;font-weight:700;margin:0 0 5px}
-.catalog-applications select{width:100%;font-size:14px}
 .clinical-profile-link{display:inline-block;width:fit-content;margin:7px 0 4px;border:1px solid #ccb8c6;background:var(--wash);color:var(--dark);border-radius:6px;padding:5px 9px;font-size:14px;font-weight:600;text-align:left}
 #drug-dialog:has(.clinical-tabs){width:min(1140px,calc(100% - 32px));max-height:92dvh}
-.clinical-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:7px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;margin:8px 0 17px}
+.clinical-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:4px 0 8px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3;margin:8px 0 14px}
 .clinical-tabs button{flex:1;min-height:42px;border:1px solid transparent;border-radius:7px;padding:8px 10px;background:transparent;color:var(--muted);font-weight:600;font-size:14px}
 .clinical-tabs button[aria-selected=true]{border-color:#ccb8c6;background:var(--wash);color:var(--dark)}
 .clinical-tab-panel{font-size:16px;line-height:1.55}
 .clinical-tab-panel h3{font-size:17px;margin:0 0 8px}
 .clinical-tab-panel p{margin:0 0 12px}
 .clinical-tab-panel .hint{font-size:13px;line-height:1.5}
-.clinical-profile-summary,.clinical-followup-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 19px}
-.clinical-profile-summary>section,.clinical-followup-grid>section{padding:16px;border:1px solid var(--line);border-radius:10px;background:#faf7f2}
+.clinical-profile-summary,.clinical-followup-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin:12px 0 19px}
+.clinical-profile-summary>section,.clinical-followup-grid>section{padding:0;border:0;background:transparent}
 .clinical-profile-summary p,.clinical-followup-grid p{margin:0;font-size:16px}
 .clinical-followup-grid .button{font-size:14px;white-space:normal;margin-top:12px;text-align:left}
 .clinical-context{padding:13px 15px;border-left:3px solid var(--plum);border-radius:6px;background:var(--wash);font-size:14px;margin:12px 0}

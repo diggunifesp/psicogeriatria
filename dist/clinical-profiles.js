@@ -136,26 +136,65 @@ function clinicalFollowupPanel(id) {
     ${['quetiapine','venlafaxine'].includes(id)?'<details class="clinical-all-uses"><summary>Como interpretar estudos de ocupação cerebral</summary><p>PET significa tomografia por emissão de pósitrons. A ocupação de um receptor ou transportador descreve ligação ao alvo; não mede diretamente eficácia, resposta individual ou um ponto de troca entre indicações.</p></details>':''}
     <h3>Evidências e limites</h3><p class="hint">Stahl, 8ª edição (2024), pp. ${escapeHTML(profile.stahlPages)}. As referências específicas complementam o guia; evidência adulta e uso off-label são identificados nos usos da ficha.</p>${clinicalProfileReferences(id)}`;
 }
-function clinicalProfileDialog(id,original,scenario) {
+function fichaTabAlias(key) {
+  return {profile:'resumo',dose:'resumo',followup:'monitoramento',details:'apresentacoes'}[key]||key||'resumo';
+}
+function drugHasHighSeverity(id) {
+  return typeof drugHighSeverityHTML==='function' && Boolean(drugHighSeverityHTML(id));
+}
+function fichaSafetyStripHTML(id) {
+  if(!drugHasHighSeverity(id) && !(typeof dysphagiaHasDoNotCrush==='function' && dysphagiaHasDoNotCrush(id))) return '';
+  return `<p class="ficha-safety-strip"><span class="safety-dot" aria-hidden="true"></span><span>Alerta grave neste fármaco.</span> <button type="button" class="text-link" data-ficha-jump="seguranca">Ver segurança</button></p>`;
+}
+function fichaTabsHTML(panels,labels,{alertTab=''}={}) {
+  const keys=Object.keys(panels).filter(key=>String(panels[key]??'').trim());
+  if(!keys.length) return '';
+  return `<div class="clinical-tabs" role="tablist" aria-label="Conteúdo da ficha">${keys.map((key,index)=>`<button type="button" role="tab" id="clinical-tab-${key}" aria-controls="clinical-panel-${key}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" data-clinical-tab="${key}">${labels[key]}${alertTab===key?'<span class="tab-alert-dot" aria-label="Alerta grave"></span>':''}</button>`).join('')}</div>${keys.map((key,index)=>`<section class="clinical-tab-panel" id="clinical-panel-${key}" role="tabpanel" aria-labelledby="clinical-tab-${key}" ${index===0?'':'hidden'}>${panels[key]}</section>`).join('')}`;
+}
+function clinicalProfileDialog(id,original,scenario,extras={}) {
   const profile=clinicalProfiles[id];
-  if(!profile) return original;
-  const radar=drugs[id].profile?renderIndividualRadar(id):'';
-  const panels={
-    profile:`<div class="clinical-profile-summary"><section><h3>Características que podem favorecer a consideração</h3><p>${escapeHTML(profile.strength)}</p></section><section><h3>Pontos de atenção</h3><aside class="clinical-alert is-high" role="alert"><span class="severity-badge">Atenção clínica</span><p>${escapeHTML(profile.warning)}</p></aside></section></div>${radar}<p class="hint">O radar é qualitativo e permanece independente da dose de referência.</p>`,
-    dose:clinicalDosePanel(id),followup:clinicalFollowupPanel(id),details:original,
-  };
-  const labels={profile:'Perfil clínico',dose:clinicalProfileKinds[profile.kind],followup:'Seguimento e evidências',details:'Apresentações e acesso'};
-  return `${clinicalPertinenceHTML(id,scenario)}<div class="clinical-tabs" role="tablist" aria-label="Conteúdo da ficha">${Object.keys(panels).map((key,index)=>`<button type="button" role="tab" id="clinical-tab-${key}" aria-controls="clinical-panel-${key}" aria-selected="${index===0}" tabindex="${index===0?0:-1}" data-clinical-tab="${key}">${labels[key]}</button>`).join('')}</div>${Object.entries(panels).map(([key,body],index)=>`<section class="clinical-tab-panel" id="clinical-panel-${key}" role="tabpanel" aria-labelledby="clinical-tab-${key}" ${index===0?'':'hidden'}>${body}</section>`).join('')}`;
+  const radar=extras.radar || (drugs[id]?.profile?renderIndividualRadar(id):'');
+  const high=typeof drugHighSeverityHTML==='function'?drugHighSeverityHTML(id):'';
+  const dysphagia=typeof dysphagiaSheetHTML==='function'?dysphagiaSheetHTML(id):'';
+  const monitoring=typeof practicalMonitoringHTML==='function'?practicalMonitoringHTML(id):'';
+  const actions=typeof drugQuickActionsHTML==='function'?drugQuickActionsHTML(id):'';
+  const crush=typeof dysphagiaHasDoNotCrush==='function' && dysphagiaHasDoNotCrush(id);
+  const resumo=[
+    fichaSafetyStripHTML(id),
+    profile?clinicalPertinenceHTML(id,scenario):'',
+    extras.resumoLead||'',
+    profile?`<div class="clinical-profile-summary"><section><h3>Características que podem favorecer a consideração</h3><p>${escapeHTML(profile.strength)}</p></section><section><h3>Pontos de atenção</h3><p>${escapeHTML(profile.warning)}</p></section></div>`:'',
+    profile?clinicalDosePanel(id):'',
+    radar,
+    radar?'<p class="hint">O radar é qualitativo e permanece independente da dose de referência.</p>':'',
+    actions,
+  ].filter(Boolean).join('');
+  const apresentacoes=[dysphagia,original].filter(Boolean).join('');
+  const monitoramento=[monitoring,extras.monitoramentoLead||'',profile?clinicalFollowupPanel(id):''].filter(Boolean).join('');
+  const seguranca=[
+    high,
+    extras.segurancaLead||'',
+    profile?`<aside class="clinical-alert is-high" role="alert"><span class="severity-badge">Atenção clínica</span><p>${escapeHTML(profile.warning)}</p></aside>`:'',
+  ].filter(Boolean).join('');
+  const panels={resumo,apresentacoes,monitoramento,seguranca};
+  const labels={resumo:profile?'Resumo e doses':'Resumo',apresentacoes:'Apresentações',monitoramento:'Monitoramento',seguranca:'Segurança'};
+  return fichaTabsHTML(panels,labels,{alertTab:high||crush?'seguranca':''});
+}
+function drugFichaHTML(id,extras={}) {
+  return clinicalProfileDialog(id,extras.original||'',extras.scenario||null,extras);
 }
 function activateClinicalProfileTab(key,{focus=false}={}) {
-  const button=document.querySelector(`[data-clinical-tab="${key}"]`);
+  const resolved=fichaTabAlias(key);
+  const button=document.querySelector(`[data-clinical-tab="${resolved}"]`)||document.querySelector('[data-clinical-tab]');
   if(!button) return;
   for(const tab of document.querySelectorAll('[data-clinical-tab]')) {
     const active=tab===button;
     tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
-    document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;
+    const panel=document.getElementById(tab.getAttribute('aria-controls'));
+    if(panel) panel.hidden=!active;
   }
-  drugDialogContent.scrollTop=0;
+  if(typeof drugDialogContent!=='undefined' && drugDialogContent) drugDialogContent.scrollTop=0;
+  if(key==='dose') document.getElementById('clinical-dose-slider')?.scrollIntoView({block:'nearest'});
   if(focus) button.focus();
 }
 function updateClinicalDose(index) {
@@ -203,6 +242,8 @@ function initClinicalProfiles() {
     if(event.target.id==='clinical-dose-slider') updateClinicalDose(Number(event.target.value));
   });
   drugDialogContent.addEventListener('click',event=>{
+    const jump=event.target.closest('[data-ficha-jump]');
+    if(jump) {activateClinicalProfileTab(jump.dataset.fichaJump,{focus:true});return;}
     const tab=event.target.closest('[data-clinical-tab]');
     if(tab) {activateClinicalProfileTab(tab.dataset.clinicalTab);return;}
     const threshold=event.target.closest('[data-clinical-threshold]');
