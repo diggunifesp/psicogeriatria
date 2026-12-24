@@ -558,17 +558,21 @@ function renderEvidence() {
 function updateNavigationIndicator(animate=true) {
   const indicator=$('nav-indicator');
   const active=document.querySelector('nav [data-tab][aria-current="page"]');
-  if(!indicator||!active) return;
-  const navEl=indicator.parentElement;
-  const nav=navEl.getBoundingClientRect();
-  const item=active.getBoundingClientRect();
-  const left=item.left-nav.left+navEl.scrollLeft-7;
-  const width=item.width+14;
-  const top=item.bottom-nav.top-3;
+  if(!indicator||!active||isMobileNav()) {
+    if(indicator) indicator.hidden=true;
+    return;
+  }
+  const left=active.offsetLeft-7;
+  const width=active.offsetWidth+14;
   indicator.classList.toggle('is-ready',animate&&Boolean(indicator.style.width));
   indicator.style.width=width+'px';
-  indicator.style.transform=`translate3d(${left}px,${top}px,0)`;
+  indicator.style.transform=`translate3d(${left}px,0,0)`;
   indicator.hidden=false;
+}
+
+function scheduleNavigationIndicator(animate=true) {
+  updateNavigationIndicator(animate);
+  requestAnimationFrame(()=>updateNavigationIndicator(false));
 }
 
 function isMobileNav() {
@@ -605,18 +609,19 @@ function route() {
   if(tab==='desprescricao' && typeof renderDeprescribing==='function') renderDeprescribing();
   if(tab==='interacoes' && typeof renderInteractionChecker==='function') renderInteractionChecker();
   closeNavDrawer();
-  updateNavigationIndicator();
+  scheduleNavigationIndicator();
   window.scrollTo(0,0);
+  scheduleNavigationIndicator(false);
   if(tab!=='medicamentos' && drugDialog.open) drugDialog.close();
   syncScenarioUrl();
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{
   if(!isMobileNav()) setNavDrawer(false);
-  updateNavigationIndicator(false);
+  scheduleNavigationIndicator(false);
 });
-if(window.ResizeObserver) new ResizeObserver(()=>updateNavigationIndicator(false)).observe($('nav-indicator').parentElement);
-document.fonts?.ready.then(()=>updateNavigationIndicator(false));
+if(window.ResizeObserver) new ResizeObserver(()=>scheduleNavigationIndicator(false)).observe($('nav-indicator').parentElement);
+document.fonts?.ready.then(()=>scheduleNavigationIndicator(false));
 $('nav-toggle')?.addEventListener('click',()=>setNavDrawer(!document.body.classList.contains('nav-open')));
 $('nav-close')?.addEventListener('click',()=>setNavDrawer(false));
 $('nav-backdrop')?.addEventListener('click',()=>setNavDrawer(false));

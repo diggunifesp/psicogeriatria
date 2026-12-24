@@ -1,8 +1,8 @@
 .page-title-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .nav-drawer-footer{display:none}
-.catalog-filter-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px}
+.catalog-filter-chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--dark);font-weight:700;font-size:13px;line-height:1;margin:0}
 .catalog-filter-chip:has(input:checked){background:#fdecee;border-color:#c4534c;color:#6f1d1d}
-.catalog-filter-chip input{width:18px;height:18px;margin:0}
+.catalog-filter-chip input{width:18px;height:18px;margin:0;flex:none;align-self:center}
 .dysphagia-block,.practical-monitor{margin:0 0 16px;padding:0;border:0;background:transparent}
 .dysphagia-block h3,.practical-monitor h3{margin:0 0 8px;font-size:16px;color:var(--dark)}
 .dysphagia-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}

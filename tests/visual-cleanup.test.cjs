@@ -87,5 +87,10 @@ test('Desprescrição keeps the taper scheme visible and folds secondary blocks'
   assert.match(deprescribing,/Quando considerar desprescrição/);
   assert.match(deprescribing,/Retirada vs recaída/);
   assert.match(deprescribing,/Copiar plano de desprescrição/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v10/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v11/);
+  assert.match(html,/data-open-acute-alerts[\s\S]*id="copy-scenario-link"[\s\S]*id="copy-scenario-summary"[\s\S]*id="reset"/);
+  assert.match(css,/\.catalog-toolbar \.catalog-filter-chip\{[^}]*display:inline-flex/);
+  assert.match(css,/\.catalog-toolbar \.catalog-filter-chip\{[^}]*align-items:center/);
+  assert.match(app,/active\.offsetLeft/);
+  assert.match(app,/scheduleNavigationIndicator/);
 });

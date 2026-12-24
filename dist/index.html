@@ -94,7 +94,7 @@
     <p class="print-only">PsicoGeriatria · resumo do cenário clínico. Ferramenta de apoio à decisão; não substitui o julgamento clínico individualizado.</p>
     <div class="page-title">
       <div><p class="eyebrow">CENÁRIO CLÍNICO</p><h1>Decisão em Psicogeriatria<span>.</span></h1><p>Ferramenta de apoio à decisão clínica</p></div>
-      <div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button><button id="reset" class="button outline" type="button">Limpar cenário</button><div class="scenario-copy-actions" id="scenario-copy-actions" hidden><button type="button" class="button outline" id="copy-scenario-link">Copiar link</button><button type="button" class="button outline" id="copy-scenario-summary">Copiar resumo</button><p class="results-bar-status" id="results-bar-status" aria-live="polite"></p></div></div>
+      <div class="page-title-actions"><button type="button" class="button outline" data-open-acute-alerts>Condutas agudas</button><div class="scenario-copy-actions" id="scenario-copy-actions" hidden><button type="button" class="button outline" id="copy-scenario-link">Copiar link</button><button type="button" class="button outline" id="copy-scenario-summary">Copiar resumo</button><p class="results-bar-status" id="results-bar-status" aria-live="polite"></p></div><button id="reset" class="button outline" type="button">Limpar cenário</button></div>
     </div>
     <div class="workspace">
       <aside class="panel case-panel" aria-label="Configuração do cenário">
@@ -125,8 +125,8 @@
       <div class="catalog-toolbar-search"><label for="drug-search">Buscar por nome ou classe</label><input id="drug-search" type="search" placeholder="Ex. sertralina, ISRS…"></div>
       <div><label for="drug-category">Classe</label><select id="drug-category"><option value="">Todas as classes</option></select></div>
       <div><label for="drug-application">Aplicação clínica</label><select id="drug-application"></select></div>
-      <label class="toggle-line catalog-toggle"><input id="drug-sus" type="checkbox"> RENAME ou REMUME SP</label>
-      <label class="catalog-filter-chip"><input id="drug-dysphagia" type="checkbox"> Alternativa para disfagia</label>
+      <label class="catalog-filter-chip catalog-toggle"><input id="drug-sus" type="checkbox"><span>RENAME ou REMUME SP</span></label>
+      <label class="catalog-filter-chip"><input id="drug-dysphagia" type="checkbox"><span>Alternativa para disfagia</span></label>
     </div>
     <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
   </section>
