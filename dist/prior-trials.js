@@ -152,7 +152,7 @@ function applyPriorTrials(plan, state, context={}) {
     }
   }
   if(switched.length) {
-    plan.notes.unshift(`Após ${switched.join(' e ')} já tentados, priorizar troca de classe/mecanismo antes de insistir na mesma classe.`);
+    plan.notes.unshift(`Após tentativas com ${switched.join(' e ')}, priorizar troca de classe/mecanismo antes de insistir na mesma classe.`);
   }
 
   const conservative=['bpsd','sleep','cognitive'].includes(state.condition);
