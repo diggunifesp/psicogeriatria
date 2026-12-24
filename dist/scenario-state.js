@@ -325,9 +325,7 @@ function patientContextBannerHTML(id,scenario) {
 function drugQuickActionsHTML(id) {
   const actions=[];
   if(switchSupported(id)) {
-    const mode=switchGuideModeForDrug(id);
-    const label=mode==='mood'?'Abrir em Trocas':'Planejar troca a partir deste medicamento';
-    actions.push(`<button type="button" class="button outline" data-switch-drug="${escapeScenarioHTML(id)}">${label}</button>`);
+    actions.push(`<button type="button" class="button outline" data-switch-drug="${escapeScenarioHTML(id)}">Planejar troca a partir deste medicamento</button>`);
   }
   if(associationContextsForDrug(id).length) {
     actions.push(`<button type="button" class="button outline" data-assoc-drug="${escapeScenarioHTML(id)}">Abrir em Associações</button>`);

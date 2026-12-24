@@ -40,7 +40,7 @@ test('upgrade assets, dysphagia filter chip, acute reference and cache v8 stay a
     assert.equal(existsSync(path.join(dist,file)),true,file);
   }
   const sw=readFileSync(path.join(dist,'sw.js'),'utf8');
-  assert.match(sw,/psicogeri-v14/);
+  assert.match(sw,/psicogeri-v15/);
   assert.match(sw,/\.\/dysphagia\.js/);
   assert.match(sw,/\.\/practical-monitoring\.js/);
   assert.match(sw,/\.\/acute-alerts-data\.js/);

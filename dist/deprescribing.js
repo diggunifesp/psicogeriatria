@@ -24,7 +24,8 @@ function renderDeprescribing() {
   const taper=guide.taper.map(item=>`<li>${deprescribingEscape(item)}</li>`).join('');
   const monitor=guide.monitor.map(item=>`<li>${deprescribingEscape(item)}</li>`).join('');
   const rows=guide.withdrawalVsRelapse.map(([topic,withdrawal,relapse])=>`<tr><th scope="row">${deprescribingEscape(topic)}</th><td>${deprescribingEscape(withdrawal)}</td><td>${deprescribingEscape(relapse)}</td></tr>`).join('');
-  const steps=schedule.ok?schedule.steps.map(step=>`<li><span class="step-number">${step.index}</span><div><strong>${deprescribingEscape(step.weekLabel)}</strong><p>${deprescribingEscape(step.doseLabel)} · ${step.percent}% da dose inicial</p><p class="hint">${deprescribingEscape(step.note)}</p></div></li>`).join(''):'';
+  const hidePercent=Boolean(schedule.direct || (schedule.ok && schedule.steps.length<=2));
+  const steps=schedule.ok?schedule.steps.map(step=>`<li><span class="step-number">${step.index}</span><div><strong>${deprescribingEscape(step.weekLabel)}</strong><p>${deprescribingEscape(step.doseLabel)}${hidePercent?'':' · '+step.percent+'% da dose inicial'}</p><p class="hint">${deprescribingEscape(step.note)}</p></div></li>`).join(''):'';
   root.innerHTML=`
     <div class="deprescribing-guides" role="group" aria-label="Classes de desprescrição">${guideButtons}</div>
     <article class="panel deprescribing-card${deprescribingState.highlight?' is-highlighted':''}" ${deprescribingState.highlight?'id="deprescribing-highlight"':''}>
@@ -59,6 +60,7 @@ function renderDeprescribing() {
           <div class="field"><label for="deprescribing-drug">Fármaco</label><select id="deprescribing-drug">${guide.drugs.map(item=>`<option value="${item.id}" ${item.id===drug.id?'selected':''}>${deprescribingEscape(item.name)}</option>`).join('')}</select></div>
           <div class="field"><label for="deprescribing-dose">Dose inicial (${deprescribingEscape(drug.unit)}/dia)</label><input id="deprescribing-dose" type="number" min="0.125" step="any" inputmode="decimal" value="${deprescribingEscape(deprescribingState.startDose)}"></div>
         </div>
+        ${drug.note?`<p class="hint">${deprescribingEscape(drug.note)}</p>`:''}
         ${schedule.ok?`<ol class="deprescribing-steps">${steps}</ol>`:`<p class="hint">${deprescribingEscape(schedule.error||'Informe uma dose inicial válida.')}</p>`}
         <p class="deprescribing-warning">${deprescribingEscape(DEPRESCRIBING_DISCLAIMER)}</p>
       </section>
@@ -66,7 +68,7 @@ function renderDeprescribing() {
         <button type="button" class="button" data-deprescribing-copy>Copiar plano de desprescrição</button>
         <p class="interaction-copy-status" id="deprescribing-copy-status" aria-live="polite"></p>
       </div>
-      <p class="hint">Fontes: deprescribing.org, Critérios de Beers (AGS), STOPP/START e Maudsley Deprescribing Guidelines.</p>
+      <p class="hint">Fontes: deprescribing.org, Critérios de Beers (AGS), STOPP/START, Maudsley Deprescribing Guidelines e Psychiatrienet.</p>
     </article>`;
 }
 
@@ -82,12 +84,13 @@ function flashDeprescribingCopy(message) {
   },2200);
 }
 
-function openDeprescribingGuide(guideId='bzd') {
+function openDeprescribingGuide(guideId='bzd', drugId='') {
   if(findDeprescribingGuide(guideId)) {
     deprescribingState.guideId=guideId;
     const guide=findDeprescribingGuide(guideId);
-    deprescribingState.drugId=guide.drugs[0].id;
-    deprescribingState.startDose=String(guide.drugs[0].typical);
+    const selected=guide.drugs.find(item=>item.id===drugId)??guide.drugs[0];
+    deprescribingState.drugId=selected.id;
+    deprescribingState.startDose=String(selected.typical);
   }
   deprescribingState.highlight=true;
   renderDeprescribing();

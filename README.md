@@ -24,7 +24,7 @@ Com Node.js 20 ou superior:
 node --test
 ```
 
-O conjunto atual contém testes de cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2, o verificador de interações, os guias de desprescrição da Entrega 3, a navegação em oito abas, apresentações para disfagia, monitoramento prático, condutas agudas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
+O conjunto atual contém testes de cenários, exclusões de segurança, associações, transições, radares, preços, a integração dos perfis clínicos, a consistência das regras compartilhadas, o estado compartilhável da URL, o resumo clínico, o contexto entre abas, o PWA offline, as escalas clínicas da Entrega 2, o verificador de interações, os guias de desprescrição da Entrega 3, a navegação em oito abas, a limpeza da aba Trocas, apresentações para disfagia, monitoramento prático, condutas agudas e os metadados de publicação. Esses testes verificam o comportamento programado; não constituem validação clínica independente.
 
 ## Estrutura
 

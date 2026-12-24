@@ -54,6 +54,9 @@ test('Trocas and Associações stay focused, while Desprescrição and Interaç�
   assert.match(trocas,/id="switch-panel"/);
   assert.doesNotMatch(trocas,/id="deprescribing-panel"/);
   assert.doesNotMatch(trocas,/data-trocas-mode=/);
+  assert.match(trocas,/TROCAS DE MEDICAÇÃO/);
+  assert.doesNotMatch(trocas,/Combinar Estabilizadores de Humor/);
+  assert.doesNotMatch(trocas,/data-switch-operation/);
   assert.match(desprescricao,/id="deprescribing-panel"/);
   assert.match(desprescricao,/<h1>Desprescrição<span>/);
   assert.match(associacoes,/id="association-panel"/);
@@ -124,5 +127,5 @@ test('desktop centers the eight tabs and mobile opens a left drawer',()=>{
   assert.match(app,/nav-backdrop/);
   assert.match(app,/closeNavDrawer/);
   assert.doesNotMatch(app,/function updateNavScrollState/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v14/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v15/);
 });

@@ -184,21 +184,16 @@
     <p class="catalog-count" id="catalog-count" aria-live="polite"></p><div id="catalog" class="catalog"></div>
   </section>
   <section id="trocas" class="view" hidden>
-    <div class="page-title page-title-compact"><div><span class="eyebrow">TROCAS E COMBINAÇÕES</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para antidepressivos, antipsicóticos orais e combinações de estabilizadores de humor.</p></div></div>
+    <div class="page-title page-title-compact"><div><span class="eyebrow">TROCAS DE MEDICAÇÃO</span><h1>Trocas<span>.</span></h1><p>Consulte orientações do Psychiatrienet para troca entre antidepressivos e entre antipsicóticos orais.</p></div></div>
     <div id="switch-panel">
     <div class="workflow switch-workflow">
       <form class="panel workflow-form" id="switch-form">
-        <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2 id="switch-heading">Escolha o par</h2><p id="switch-hint">Escolha entre trocar e suspender um antidepressivo.</p></div></div>
+        <div class="panel-heading"><span class="mini-icon" aria-hidden="true">⇄</span><div><h2 id="switch-heading">Escolha o par</h2><p id="switch-hint">Escolha o medicamento atual e o de destino.</p></div></div>
         <input id="switch-mode" name="mode" type="hidden" value="antidepressant">
         <input id="switch-operation" name="operation" type="hidden" value="switch">
         <div class="switch-mode" role="group" aria-label="Modalidade do planejamento">
           <button type="button" class="is-active" data-switch-mode="antidepressant" aria-pressed="true">Antidepressivos</button>
           <button type="button" data-switch-mode="antipsychotic" aria-pressed="false">Antipsicóticos</button>
-          <button type="button" data-switch-mode="mood" aria-pressed="false">Combinar Estabilizadores de Humor</button>
-        </div>
-        <div class="switch-mode switch-operation" id="switch-operations" role="group" aria-label="Objetivo com o antidepressivo">
-          <button type="button" class="is-active" data-switch-operation="switch" aria-pressed="true">Trocar</button>
-          <button type="button" data-switch-operation="stop" aria-pressed="false">Suspender</button>
         </div>
         <div class="switch-pair" id="switch-fields">
           <div class="field"><label id="switch-from-label" for="switch-from">Antidepressivo atual</label><select id="switch-from" name="from" required></select></div>
@@ -206,6 +201,7 @@
           <div class="field" id="switch-to-field"><label id="switch-to-label" for="switch-to">Antidepressivo de destino</label><select id="switch-to" name="to" required></select></div>
         </div>
         <button class="button workflow-submit" id="switch-submit">Ver orientação</button>
+        <p class="switch-deprescribing-shortcut">Quer apenas suspender um psicofármaco? <button type="button" class="text-link" data-switch-deprescribing>Ir para Desprescrição →</button></p>
       </form>
       <div id="switch-result" class="workflow-result" aria-live="polite"><section class="panel empty">Selecione o medicamento atual e o de destino.</section></div>
     </div>

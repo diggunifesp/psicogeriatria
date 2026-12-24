@@ -52,7 +52,7 @@ test('Cenário keeps Uso prévio collapsed, without a reason toggle, and Limpar 
   assert.match(app,/priorTrials/);
   assert.match(app,/state=emptyScenario\(\)/);
   assert.match(css,/\.prior-trials\{/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v14/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v15/);
   assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/\.\/prior-trials\.js/);
   const empty=api.emptyScenarioState();
   assert.equal(empty.priorTrials.size,0);

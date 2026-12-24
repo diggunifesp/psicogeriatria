@@ -315,8 +315,9 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .switch-mode button{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font:700 11px/1.25 var(--sans);padding:9px 7px;cursor:pointer}
 .switch-mode button:hover{border-color:#c8aabc;color:var(--dark)}
 .switch-mode button.is-active{background:var(--dark);border-color:var(--dark);color:#fff}
-.switch-operation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-5px}
-.switch-operation button.is-active{background:#efe4eb;border-color:#d6bbcd;color:var(--dark)}
+.switch-deprescribing-shortcut{margin:14px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+.switch-deprescribing-shortcut .text-link{border:0;background:transparent;padding:0;color:var(--plum);font:700 13px/1.5 var(--sans);cursor:pointer}
+.switch-deprescribing-shortcut .text-link:hover{text-decoration:underline}
 .switch-pair{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:8px;align-items:end}
 .switch-pair.single{grid-template-columns:minmax(0,1fr)}
 .switch-pair .field{min-width:0}
@@ -467,6 +468,13 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .association-warnings{padding:13px 15px;border-radius:8px;background:var(--gold);font-size:14px;line-height:1.55;margin:16px 0}
 .association-warnings ul{padding-left:19px;margin:7px 0 0}
 .association-warnings li+li{margin-top:7px}
+.association-pair-guidance{margin:16px 0;padding:13px 15px;border-radius:8px;background:#f4eef3;border:1px solid #e0d0db;font-size:14px;line-height:1.55}
+.association-pair-guidance>strong{display:block;color:var(--dark);font-size:13px;margin-bottom:8px}
+.association-pair-guidance h3{font-size:14px;margin:10px 0 4px;color:var(--dark)}
+.association-pair-guidance ul{padding-left:19px;margin:0}
+.association-pair-guidance li+li{margin-top:5px}
+.association-pair-guidance .hint{margin:8px 0 0}
+.association-pair-block{padding:18px 23px}
 .association-option footer{display:flex;align-items:start;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:15px 0 0;margin:0;font-size:13px}
 .association-option footer .button{font-size:13px;white-space:normal;text-align:left}
 .association-references summary,.association-exclusions summary{color:var(--plum);font-size:14px;font-weight:700;cursor:pointer}
