@@ -81,13 +81,53 @@ test('Interações drops duplicated catalog copy and the mid-page disclaimer',()
   assert.match(html,/Não substitui o julgamento clínico individualizado/);
 });
 
+test('opening tab subtitles use the display heading serif across all eight views',()=>{
+  const tabs=[
+    ['cenario','Ferramenta de apoio à decisão clínica'],
+    ['medicamentos','Consulte perfis clínicos, faixas de dose, monitorização, custo estimado e acesso.'],
+    ['trocas','Consulte orientações do Psychiatrienet para troca entre antidepressivos e entre antipsicóticos orais.'],
+    ['desprescricao','Guias práticos de redução gradual em idosos, com comparativo entre retirada e recaída e plano copiável para o prontuário.'],
+    ['associacoes','Compare possibilidades para ampliar a resposta ao tratamento atual.'],
+    ['interacoes','Selecione 2, 3 ou mais fármacos para ver riscos cumulativos e pares críticos, com resumo copiável para o prontuário.'],
+    ['escalas','Aplique a carga anticolinérgica e as escalas GDS-15, PHQ-9, CAM e NPI-Q, com escore ao vivo e resumo para o prontuário.'],
+    ['evidencias','Consulte as fontes e veja como a ferramenta organiza as opções.'],
+  ];
+  for(const [id,lead] of tabs){
+    const start=html.indexOf(`<section id="${id}"`);
+    const next=html.indexOf('<section id="',start+1);
+    const section=html.slice(start,next===-1?html.length:next);
+    assert.ok(section.includes(`</h1><p>${lead}</p>`),id);
+  }
+  assert.match(css,/:root\{[^}]*--title:"Instrument Serif","Instrument Serif Fallback",Georgia,serif/);
+  assert.match(css,/h1\{font:400 clamp\(48px,5\.6vw,76px\)\/\.98 var\(--title\)/);
+  assert.match(css,/\.page-title h1,\.page-title-compact h1\{font-size:clamp\(42px,4\.5vw,58px\);margin:4px 0 6px\}/);
+  assert.match(css,/\.page-title\{[^}]*padding:22px 0 16px/);
+  assert.match(css,/\.page-title-compact\{padding:22px 0 16px\}/);
+  assert.doesNotMatch(css,/#cenario \.page-title h1\{/);
+  assert.doesNotMatch(css,/\.page-title-compact h1\{font-size:clamp\(34px/);
+  assert.doesNotMatch(css,/\.page-title-compact h1\{font-size:clamp\(30px/);
+  assert.match(css,/@media\(max-width:710px\)\{[\s\S]*\.page-title h1,\.page-title-compact h1\{font-size:clamp\(32px,8\.5vw,42px\)\}/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*font-family:var\(--title\)/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*color:#756b72/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*font-size:clamp\(18px,1\.45vw,20px\)/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*line-height:1\.38/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*max-width:58ch/);
+  assert.match(css,/\.page-title h1\+p\{font-size:17\.5px;line-height:1\.4;max-width:none\}/);
+  assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*var\(--sans\)/);
+  assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*font-family:[^;}]*sans-serif/);
+  const laterSheets=['clinical-profiles.css','scales.css','entrega3.css','clinical-upgrade.css']
+    .map(name=>readFileSync(path.join(dist,name),'utf8')).join('\n');
+  assert.doesNotMatch(laterSheets,/\.page-title[^{]*p\{[^}]*font-family/);
+  assert.doesNotMatch(laterSheets,/\.page-title h1\+p/);
+});
+
 test('Desprescrição keeps the taper scheme visible and folds secondary blocks',()=>{
   assert.match(deprescribing,/Esquema prático de redução gradual/);
   assert.match(deprescribing,/deprescribing-fold/);
   assert.match(deprescribing,/Quando considerar desprescrição/);
   assert.match(deprescribing,/Retirada vs recaída/);
   assert.match(deprescribing,/Copiar plano de desprescrição/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v15/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v16/);
   assert.match(html,/data-open-acute-alerts[\s\S]*id="copy-scenario-link"[\s\S]*id="copy-scenario-summary"[\s\S]*id="reset"/);
   assert.match(css,/\.catalog-toolbar \.catalog-filter-chip\{[^}]*display:inline-flex/);
   assert.match(css,/\.catalog-toolbar \.catalog-filter-chip\{[^}]*align-items:center/);

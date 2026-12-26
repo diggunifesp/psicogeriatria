@@ -127,5 +127,5 @@ test('desktop centers the eight tabs and mobile opens a left drawer',()=>{
   assert.match(app,/nav-backdrop/);
   assert.match(app,/closeNavDrawer/);
   assert.doesNotMatch(app,/function updateNavScrollState/);
-  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v15/);
+  assert.match(readFileSync(path.join(dist,'sw.js'),'utf8'),/psicogeri-v16/);
 });
