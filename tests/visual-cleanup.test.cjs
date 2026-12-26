@@ -100,11 +100,19 @@ test('opening tab subtitles use the display heading serif across all eight views
   }
   assert.match(css,/:root\{[^}]*--title:"Instrument Serif","Instrument Serif Fallback",Georgia,serif/);
   assert.match(css,/h1\{font:400 clamp\(48px,5\.6vw,76px\)\/\.98 var\(--title\)/);
+  assert.match(css,/\.page-title h1,\.page-title-compact h1\{font-size:clamp\(42px,4\.5vw,58px\);margin:4px 0 6px\}/);
+  assert.match(css,/\.page-title\{[^}]*padding:22px 0 16px/);
+  assert.match(css,/\.page-title-compact\{padding:22px 0 16px\}/);
+  assert.doesNotMatch(css,/#cenario \.page-title h1\{/);
+  assert.doesNotMatch(css,/\.page-title-compact h1\{font-size:clamp\(34px/);
+  assert.doesNotMatch(css,/\.page-title-compact h1\{font-size:clamp\(30px/);
+  assert.match(css,/@media\(max-width:710px\)\{[\s\S]*\.page-title h1,\.page-title-compact h1\{font-size:clamp\(32px,8\.5vw,42px\)\}/);
   assert.match(css,/\.page-title h1\+p\{[^}]*font-family:var\(--title\)/);
   assert.match(css,/\.page-title h1\+p\{[^}]*color:#756b72/);
-  assert.match(css,/\.page-title h1\+p\{[^}]*font-size:clamp\(19px,1\.55vw,22px\)/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*font-size:clamp\(18px,1\.45vw,20px\)/);
   assert.match(css,/\.page-title h1\+p\{[^}]*line-height:1\.38/);
   assert.match(css,/\.page-title h1\+p\{[^}]*max-width:58ch/);
+  assert.match(css,/\.page-title h1\+p\{font-size:17\.5px;line-height:1\.4;max-width:none\}/);
   assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*var\(--sans\)/);
   assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*font-family:[^;}]*sans-serif/);
   const laterSheets=['clinical-profiles.css','scales.css','entrega3.css','clinical-upgrade.css']
