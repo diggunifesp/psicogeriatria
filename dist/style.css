@@ -543,7 +543,7 @@ td,th{padding:5px;border-top:1px solid var(--line);vertical-align:top}
 .toggle-line input{width:18px;height:18px;margin-top:2px}
 .field label,legend,.catalog-controls label,.catalog-toolbar label,.panel-heading p,.section-note,.hint{font-size:13px}
 .page-title p{font-size:16px;line-height:1.5;max-width:62ch}
-.page-title h1+p{font-family:var(--title);font-weight:400;font-size:clamp(19px,1.55vw,22px);line-height:1.38;letter-spacing:-.012em;color:#756b72;max-width:54ch;margin:1px 0 0}
+.page-title h1+p{font-family:var(--title);font-weight:400;font-size:clamp(19px,1.55vw,22px);line-height:1.38;letter-spacing:-.012em;color:#756b72;max-width:58ch;margin:1px 0 0}
 .edition{border:0;padding:0;border-radius:0;background:transparent;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);text-transform:none}
 .button{font-size:13px;min-height:40px}
 .options .drug-name{font-size:20px;letter-spacing:-.02em}

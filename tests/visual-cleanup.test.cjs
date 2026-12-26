@@ -104,7 +104,7 @@ test('opening tab subtitles use the display heading serif across all eight views
   assert.match(css,/\.page-title h1\+p\{[^}]*color:#756b72/);
   assert.match(css,/\.page-title h1\+p\{[^}]*font-size:clamp\(19px,1\.55vw,22px\)/);
   assert.match(css,/\.page-title h1\+p\{[^}]*line-height:1\.38/);
-  assert.match(css,/\.page-title h1\+p\{[^}]*max-width:54ch/);
+  assert.match(css,/\.page-title h1\+p\{[^}]*max-width:58ch/);
   assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*var\(--sans\)/);
   assert.doesNotMatch(css,/\.page-title h1\+p\{[^}]*font-family:[^;}]*sans-serif/);
   const laterSheets=['clinical-profiles.css','scales.css','entrega3.css','clinical-upgrade.css']
